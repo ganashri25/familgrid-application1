@@ -61,7 +61,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [resetToken, setResetToken] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -108,6 +110,29 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       }
     }
 
+    if (mode === 'forgot') {
+      const emailOk = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email.trim());
+      if (!emailOk) {
+        setError('Please enter a valid email address.');
+        return;
+      }
+    }
+
+    if (mode === 'reset') {
+      if (resetToken.trim().length < 16) {
+        setError('Please enter a valid reset token.');
+        return;
+      }
+      if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
+        setError('New password must be at least 8 characters and include both letters and numbers.');
+        return;
+      }
+      if (newPassword !== confirmNewPassword) {
+        setError('New Password and Confirm New Password do not match.');
+        return;
+      }
+    }
+
     setLoading(true);
     try {
       if (mode === 'login') {
@@ -140,6 +165,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         setSuccess(result.message);
         setPassword('');
         setNewPassword('');
+        setConfirmNewPassword('');
+        setResetToken('');
         setMode('login');
       }
     } catch (err) {
@@ -315,6 +342,25 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 <EyeIcon open={showNewPassword} />
               </Pressable>
             </View>
+            <Text style={styles.label}>Confirm New Password</Text>
+            <View style={styles.passwordWrap}>
+              <TextInput
+                style={styles.passwordInput}
+                placeholder="Re-enter your new password"
+                placeholderTextColor={colors.placeholder}
+                secureTextEntry={!showConfirmNewPassword}
+                value={confirmNewPassword}
+                onChangeText={setConfirmNewPassword}
+              />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={showConfirmNewPassword ? 'Hide confirm new password' : 'Show confirm new password'}
+                onPress={() => setShowConfirmNewPassword((prev) => !prev)}
+                style={styles.eyeButton}
+              >
+                <EyeIcon open={showConfirmNewPassword} />
+              </Pressable>
+            </View>
           </>
         )}
 
@@ -343,6 +389,22 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             <Text style={styles.bottomSwitchHint}>Don’t have an account?</Text>
             <Pressable onPress={() => switchMode('signup')}>
               <Text style={styles.bottomSwitchLink}>Sign Up</Text>
+            </Pressable>
+          </View>
+        )}
+
+        {mode === 'forgot' && (
+          <View style={styles.bottomSwitchRow}>
+            <Pressable onPress={() => switchMode('reset')}>
+              <Text style={styles.bottomSwitchLink}>Have a reset token? Reset Password</Text>
+            </Pressable>
+          </View>
+        )}
+
+        {(mode === 'forgot' || mode === 'reset') && (
+          <View style={styles.bottomSwitchRow}>
+            <Pressable onPress={() => switchMode('login')}>
+              <Text style={styles.bottomSwitchLink}>← Back to Login</Text>
             </Pressable>
           </View>
         )}

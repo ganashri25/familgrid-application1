@@ -36,11 +36,13 @@ class _AuthScreenState extends State<AuthScreen> {
   final _confirmPasswordCtrl = TextEditingController();
   final _tokenCtrl = TextEditingController();
   final _newPasswordCtrl = TextEditingController();
+  final _confirmNewPasswordCtrl = TextEditingController();
 
   bool _loading = false;
   bool _showPassword = false;
   bool _showConfirmPassword = false;
   bool _showNewPassword = false;
+  bool _showConfirmNewPassword = false;
   String? _error;
   String? _success;
 
@@ -52,6 +54,7 @@ class _AuthScreenState extends State<AuthScreen> {
     _confirmPasswordCtrl.dispose();
     _tokenCtrl.dispose();
     _newPasswordCtrl.dispose();
+    _confirmNewPasswordCtrl.dispose();
     super.dispose();
   }
 
@@ -102,6 +105,30 @@ class _AuthScreenState extends State<AuthScreen> {
       }
     }
 
+    if (_mode == _AuthMode.forgot) {
+      final emailRegex = RegExp(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$');
+      if (!emailRegex.hasMatch(_emailCtrl.text.trim())) {
+        setState(() => _error = 'Please enter a valid email address.');
+        return;
+      }
+    }
+
+    if (_mode == _AuthMode.reset) {
+      if (_tokenCtrl.text.trim().length < 16) {
+        setState(() => _error = 'Please enter a valid reset token.');
+        return;
+      }
+      final pw = _newPasswordCtrl.text;
+      if (pw.length < 8 || !RegExp(r'[A-Za-z]').hasMatch(pw) || !RegExp(r'\d').hasMatch(pw)) {
+        setState(() => _error = 'New password must be at least 8 characters and include letters and numbers.');
+        return;
+      }
+      if (pw != _confirmNewPasswordCtrl.text) {
+        setState(() => _error = 'New Password and Confirm New Password do not match.');
+        return;
+      }
+    }
+
     setState(() {
       _loading = true;
     });
@@ -139,6 +166,8 @@ class _AuthScreenState extends State<AuthScreen> {
           _success = result.message;
           _passwordCtrl.clear();
           _newPasswordCtrl.clear();
+          _confirmNewPasswordCtrl.clear();
+          _tokenCtrl.clear();
           _mode = _AuthMode.login;
         });
       }
@@ -279,6 +308,22 @@ class _AuthScreenState extends State<AuthScreen> {
                           ),
                         ),
                       ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: _confirmNewPasswordCtrl,
+                        obscureText: !_showConfirmNewPassword,
+                        decoration: InputDecoration(
+                          labelText: 'Confirm New Password',
+                          suffixIcon: IconButton(
+                            tooltip: _showConfirmNewPassword ? 'Hide confirm new password' : 'Show confirm new password',
+                            icon: Icon(
+                              _showConfirmNewPassword ? Icons.visibility_off : Icons.visibility,
+                              color: AppTheme.teal,
+                            ),
+                            onPressed: () => setState(() => _showConfirmNewPassword = !_showConfirmNewPassword),
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 14),
                     ],
                     ElevatedButton(
@@ -327,6 +372,28 @@ class _AuthScreenState extends State<AuthScreen> {
                         ],
                       ),
                     ],
+                    if (_mode == _AuthMode.forgot)
+                      TextButton(
+                        onPressed: () => _setMode(_AuthMode.reset),
+                        child: const Text(
+                          'Have a reset token? Reset Password',
+                          style: TextStyle(
+                            color: AppTheme.teal,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    if (_mode == _AuthMode.forgot || _mode == _AuthMode.reset)
+                      TextButton(
+                        onPressed: () => _setMode(_AuthMode.login),
+                        child: const Text(
+                          '← Back to Login',
+                          style: TextStyle(
+                            color: AppTheme.teal,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
                     if (widget.onBackToWelcome != null) ...[
                       const SizedBox(height: 8),
                       TextButton(
