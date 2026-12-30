@@ -52,12 +52,37 @@ export const getMembers = (baseUrl: string, token?: string | null) =>
 
 export const createMember = (
   baseUrl: string,
-  payload: { userId: string; fullName: string; relationship: string; email?: string },
+  payload: {
+    userId: string;
+    fullName: string;
+    relationship: string;
+    gender?: string;
+    birthDate?: string;
+    email?: string;
+  },
   token?: string | null
 ) =>
   fetchJson<FamilyMember>(
     `${baseUrl}/api/members`,
     { method: 'POST', body: JSON.stringify(payload) },
+    token
+  );
+
+export const updateMember = (
+  baseUrl: string,
+  id: string,
+  payload: {
+    fullName: string;
+    relationship: string;
+    gender?: string;
+    birthDate?: string;
+    email?: string;
+  },
+  token?: string | null
+) =>
+  fetchJson<FamilyMember>(
+    `${baseUrl}/api/members/${id}`,
+    { method: 'PUT', body: JSON.stringify(payload) },
     token
   );
 

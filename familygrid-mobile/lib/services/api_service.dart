@@ -55,6 +55,8 @@ class ApiService {
     required String userId,
     required String fullName,
     String relationship = 'member',
+    String? gender,
+    String? birthDate,
     String? email,
   }) async {
     final res = await http.post(
@@ -64,6 +66,30 @@ class ApiService {
         'userId': userId,
         'fullName': fullName,
         'relationship': relationship,
+        'gender': gender,
+        'birthDate': birthDate,
+        'email': email,
+      }),
+    );
+    return FamilyMember.fromJson(_decodeOrThrow(res) as Map<String, dynamic>);
+  }
+
+  Future<FamilyMember> updateMember({
+    required String id,
+    required String fullName,
+    String relationship = 'member',
+    String? gender,
+    String? birthDate,
+    String? email,
+  }) async {
+    final res = await http.put(
+      Uri.parse('$baseUrl/api/members/$id'),
+      headers: _headers(),
+      body: jsonEncode({
+        'fullName': fullName,
+        'relationship': relationship,
+        'gender': gender,
+        'birthDate': birthDate,
         'email': email,
       }),
     );
