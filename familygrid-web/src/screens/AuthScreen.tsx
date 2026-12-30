@@ -28,6 +28,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [resetToken, setResetToken] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -43,6 +44,27 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const handleSubmit = async () => {
     setError(null);
     setSuccess(null);
+
+    if (mode === 'signup') {
+      if (fullName.trim().length < 2) {
+        setError('Full name must be at least 2 characters.');
+        return;
+      }
+      const emailOk = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email.trim());
+      if (!emailOk) {
+        setError('Please enter a valid email address.');
+        return;
+      }
+      if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+        setError('Password must be at least 8 characters and include both letters and numbers.');
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError('Password and Confirm Password do not match.');
+        return;
+      }
+    }
+
     setLoading(true);
     try {
       if (mode === 'login') {
@@ -174,6 +196,20 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               secureTextEntry
               value={password}
               onChangeText={setPassword}
+            />
+          </>
+        )}
+
+        {mode === 'signup' && (
+          <>
+            <Text style={styles.label}>Confirm Password</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Re-enter your password"
+              placeholderTextColor={colors.placeholder}
+              secureTextEntry
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
             />
           </>
         )}

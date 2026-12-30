@@ -33,6 +33,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final _nameCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
+  final _confirmPasswordCtrl = TextEditingController();
   final _tokenCtrl = TextEditingController();
   final _newPasswordCtrl = TextEditingController();
 
@@ -45,6 +46,7 @@ class _AuthScreenState extends State<AuthScreen> {
     _nameCtrl.dispose();
     _emailCtrl.dispose();
     _passwordCtrl.dispose();
+    _confirmPasswordCtrl.dispose();
     _tokenCtrl.dispose();
     _newPasswordCtrl.dispose();
     super.dispose();
@@ -60,9 +62,33 @@ class _AuthScreenState extends State<AuthScreen> {
 
   Future<void> _submit() async {
     setState(() {
-      _loading = true;
       _error = null;
       _success = null;
+    });
+
+    if (_mode == _AuthMode.signup) {
+      if (_nameCtrl.text.trim().length < 2) {
+        setState(() => _error = 'Full name must be at least 2 characters.');
+        return;
+      }
+      final emailRegex = RegExp(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$');
+      if (!emailRegex.hasMatch(_emailCtrl.text.trim())) {
+        setState(() => _error = 'Please enter a valid email address.');
+        return;
+      }
+      final pw = _passwordCtrl.text;
+      if (pw.length < 8 || !RegExp(r'[A-Za-z]').hasMatch(pw) || !RegExp(r'\d').hasMatch(pw)) {
+        setState(() => _error = 'Password must be at least 8 characters and include letters and numbers.');
+        return;
+      }
+      if (pw != _confirmPasswordCtrl.text) {
+        setState(() => _error = 'Password and Confirm Password do not match.');
+        return;
+      }
+    }
+
+    setState(() {
+      _loading = true;
     });
     final service = AuthService(baseUrl: widget.apiBaseUrl);
     try {
@@ -173,7 +199,17 @@ class _AuthScreenState extends State<AuthScreen> {
                         obscureText: true,
                         decoration: const InputDecoration(labelText: 'Password'),
                       ),
+                      const SizedBox(height: 10),
+                    ],
+                    if (_mode == _AuthMode.signup) ...[
+                      TextField(
+                        controller: _confirmPasswordCtrl,
+                        obscureText: true,
+                        decoration: const InputDecoration(labelText: 'Confirm Password'),
+                      ),
                       const SizedBox(height: 14),
+                    ] else if (_mode == _AuthMode.login) ...[
+                      const SizedBox(height: 4),
                     ],
                     if (_mode == _AuthMode.reset) ...[
                       TextField(
