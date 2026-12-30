@@ -38,6 +38,9 @@ class _AuthScreenState extends State<AuthScreen> {
   final _newPasswordCtrl = TextEditingController();
 
   bool _loading = false;
+  bool _showPassword = false;
+  bool _showConfirmPassword = false;
+  bool _showNewPassword = false;
   String? _error;
   String? _success;
 
@@ -196,16 +199,36 @@ class _AuthScreenState extends State<AuthScreen> {
                     if (_mode == _AuthMode.login || _mode == _AuthMode.signup) ...[
                       TextField(
                         controller: _passwordCtrl,
-                        obscureText: true,
-                        decoration: const InputDecoration(labelText: 'Password'),
+                        obscureText: !_showPassword,
+                        decoration: InputDecoration(
+                          labelText: 'Password',
+                          suffixIcon: IconButton(
+                            tooltip: _showPassword ? 'Hide password' : 'Show password',
+                            icon: Icon(
+                              _showPassword ? Icons.visibility_off : Icons.visibility,
+                              color: AppTheme.teal,
+                            ),
+                            onPressed: () => setState(() => _showPassword = !_showPassword),
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 10),
                     ],
                     if (_mode == _AuthMode.signup) ...[
                       TextField(
                         controller: _confirmPasswordCtrl,
-                        obscureText: true,
-                        decoration: const InputDecoration(labelText: 'Confirm Password'),
+                        obscureText: !_showConfirmPassword,
+                        decoration: InputDecoration(
+                          labelText: 'Confirm Password',
+                          suffixIcon: IconButton(
+                            tooltip: _showConfirmPassword ? 'Hide confirm password' : 'Show confirm password',
+                            icon: Icon(
+                              _showConfirmPassword ? Icons.visibility_off : Icons.visibility,
+                              color: AppTheme.teal,
+                            ),
+                            onPressed: () => setState(() => _showConfirmPassword = !_showConfirmPassword),
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 14),
                     ] else if (_mode == _AuthMode.login) ...[
@@ -219,8 +242,18 @@ class _AuthScreenState extends State<AuthScreen> {
                       const SizedBox(height: 10),
                       TextField(
                         controller: _newPasswordCtrl,
-                        obscureText: true,
-                        decoration: const InputDecoration(labelText: 'New Password'),
+                        obscureText: !_showNewPassword,
+                        decoration: InputDecoration(
+                          labelText: 'New Password',
+                          suffixIcon: IconButton(
+                            tooltip: _showNewPassword ? 'Hide new password' : 'Show new password',
+                            icon: Icon(
+                              _showNewPassword ? Icons.visibility_off : Icons.visibility,
+                              color: AppTheme.teal,
+                            ),
+                            onPressed: () => setState(() => _showNewPassword = !_showNewPassword),
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 14),
                     ],

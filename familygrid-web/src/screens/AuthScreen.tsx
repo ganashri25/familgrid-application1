@@ -29,8 +29,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [resetToken, setResetToken] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -189,28 +192,46 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         {(mode === 'login' || mode === 'signup') && (
           <>
             <Text style={styles.label}>Password</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="At least 8 characters (letters + numbers)"
-              placeholderTextColor={colors.placeholder}
-              secureTextEntry
-              value={password}
-              onChangeText={setPassword}
-            />
+            <View style={styles.passwordWrap}>
+              <TextInput
+                style={styles.passwordInput}
+                placeholder="At least 8 characters (letters + numbers)"
+                placeholderTextColor={colors.placeholder}
+                secureTextEntry={!showPassword}
+                value={password}
+                onChangeText={setPassword}
+              />
+              <Pressable
+                accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+                onPress={() => setShowPassword((prev) => !prev)}
+                style={styles.eyeButton}
+              >
+                <Text style={styles.eyeText}>{showPassword ? 'Hide' : 'Show'}</Text>
+              </Pressable>
+            </View>
           </>
         )}
 
         {mode === 'signup' && (
           <>
             <Text style={styles.label}>Confirm Password</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Re-enter your password"
-              placeholderTextColor={colors.placeholder}
-              secureTextEntry
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-            />
+            <View style={styles.passwordWrap}>
+              <TextInput
+                style={styles.passwordInput}
+                placeholder="Re-enter your password"
+                placeholderTextColor={colors.placeholder}
+                secureTextEntry={!showConfirmPassword}
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+              />
+              <Pressable
+                accessibilityLabel={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                onPress={() => setShowConfirmPassword((prev) => !prev)}
+                style={styles.eyeButton}
+              >
+                <Text style={styles.eyeText}>{showConfirmPassword ? 'Hide' : 'Show'}</Text>
+              </Pressable>
+            </View>
           </>
         )}
 
@@ -226,14 +247,23 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               onChangeText={setResetToken}
             />
             <Text style={styles.label}>New Password</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="At least 8 characters (letters + numbers)"
-              placeholderTextColor={colors.placeholder}
-              secureTextEntry
-              value={newPassword}
-              onChangeText={setNewPassword}
-            />
+            <View style={styles.passwordWrap}>
+              <TextInput
+                style={styles.passwordInput}
+                placeholder="At least 8 characters (letters + numbers)"
+                placeholderTextColor={colors.placeholder}
+                secureTextEntry={!showNewPassword}
+                value={newPassword}
+                onChangeText={setNewPassword}
+              />
+              <Pressable
+                accessibilityLabel={showNewPassword ? 'Hide new password' : 'Show new password'}
+                onPress={() => setShowNewPassword((prev) => !prev)}
+                style={styles.eyeButton}
+              >
+                <Text style={styles.eyeText}>{showNewPassword ? 'Hide' : 'Show'}</Text>
+              </Pressable>
+            </View>
           </>
         )}
 
@@ -340,6 +370,32 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.navy,
     backgroundColor: colors.cream,
+  },
+  passwordWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: colors.teal,
+    borderRadius: radii.sm,
+    backgroundColor: colors.cream,
+    paddingRight: spacing.xs,
+  },
+  passwordInput: {
+    flex: 1,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 10,
+    fontSize: 14,
+    color: colors.navy,
+  },
+  eyeButton: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 6,
+    borderRadius: radii.sm,
+  },
+  eyeText: {
+    color: colors.teal,
+    fontSize: 12,
+    fontWeight: '600',
   },
   submitButton: {
     backgroundColor: colors.teal,
