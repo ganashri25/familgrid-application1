@@ -137,6 +137,14 @@ data class CreateBrandRequest(
     val websiteUrl: String? = null
 )
 
+@Serializable
+data class UpdateBrandRequest(
+    val name: String,
+    val category: String = "general",
+    val countryCode: String? = null,
+    val websiteUrl: String? = null
+)
+
 // 5. Sizes
 @Serializable
 data class SavedSize(

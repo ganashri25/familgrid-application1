@@ -89,6 +89,7 @@ private class StubFamilyGridRepository : FamilyGridRepository {
     override fun deleteMeasurement(id: UUID) = false
     override fun listBrands() = emptyList<com.familygrid.models.Brand>()
     override fun createBrand(req: com.familygrid.models.CreateBrandRequest) = error("unused")
+    override fun updateBrand(id: UUID, req: com.familygrid.models.UpdateBrandRequest): com.familygrid.models.Brand? = null
     override fun deleteBrand(id: UUID) = false
     override fun listSizes(memberId: UUID?) = emptyList<com.familygrid.models.SavedSize>()
     override fun createSize(req: com.familygrid.models.CreateSizeRequest, memberId: UUID, brandId: UUID) = error("unused")

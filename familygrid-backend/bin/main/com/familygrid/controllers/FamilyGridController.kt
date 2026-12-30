@@ -75,6 +75,11 @@ class FamilyGridController(private val service: FamilyGridService) {
         call.respond(HttpStatusCode.Created, service.createBrand(req))
     }
 
+    suspend fun updateBrand(call: ApplicationCall) {
+        val req = call.receive<UpdateBrandRequest>()
+        call.respond(service.updateBrand(call.parameters["id"], req))
+    }
+
     suspend fun deleteBrand(call: ApplicationCall) {
         call.respond(service.deleteBrand(call.parameters["id"]))
     }

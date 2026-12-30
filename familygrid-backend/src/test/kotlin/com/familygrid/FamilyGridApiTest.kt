@@ -71,6 +71,13 @@ private class InMemoryFamilyGridRepository : FamilyGridRepository {
         brands.add(b)
         return b
     }
+    override fun updateBrand(id: UUID, req: UpdateBrandRequest): Brand? {
+        val idx = brands.indexOfFirst { it.id == id.toString() }
+        if (idx < 0) return null
+        val updated = brands[idx].copy(name = req.name, category = req.category, countryCode = req.countryCode, websiteUrl = req.websiteUrl, updatedAt = now())
+        brands[idx] = updated
+        return updated
+    }
     override fun deleteBrand(id: UUID) = brands.removeIf { it.id == id.toString() }
 
     override fun listSizes(memberId: UUID?) = if (memberId == null) sizes.toList() else sizes.filter { it.familyMemberId == memberId.toString() }

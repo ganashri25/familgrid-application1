@@ -30,6 +30,7 @@ fun Route.apiRoutes(controller: FamilyGridController) {
         route("/brands") {
             get { controller.listBrands(call) }
             post { controller.createBrand(call) }
+            put("/{id}") { controller.updateBrand(call) }
             delete("/{id}") { controller.deleteBrand(call) }
         }
 

@@ -163,12 +163,24 @@ export const getBrands = (baseUrl: string, token?: string | null) =>
 
 export const createBrand = (
   baseUrl: string,
-  payload: { name: string; category: string; countryCode?: string },
+  payload: { name: string; category: string; countryCode?: string; websiteUrl?: string },
   token?: string | null
 ) =>
   fetchJson<Brand>(
     `${baseUrl}/api/brands`,
     { method: 'POST', body: JSON.stringify(payload) },
+    token
+  );
+
+export const updateBrand = (
+  baseUrl: string,
+  id: string,
+  payload: { name: string; category: string; countryCode?: string; websiteUrl?: string },
+  token?: string | null
+) =>
+  fetchJson<Brand>(
+    `${baseUrl}/api/brands/${id}`,
+    { method: 'PUT', body: JSON.stringify(payload) },
     token
   );
 

@@ -121,6 +121,7 @@ class ApiService {
     required String name,
     String category = 'general',
     String? countryCode,
+    String? websiteUrl,
   }) async {
     final res = await http.post(
       Uri.parse('$baseUrl/api/brands'),
@@ -129,9 +130,38 @@ class ApiService {
         'name': name,
         'category': category,
         'countryCode': countryCode,
+        'websiteUrl': websiteUrl,
       }),
     );
     return Brand.fromJson(_decodeOrThrow(res) as Map<String, dynamic>);
+  }
+
+  Future<Brand> updateBrand({
+    required String id,
+    required String name,
+    String category = 'general',
+    String? countryCode,
+    String? websiteUrl,
+  }) async {
+    final res = await http.put(
+      Uri.parse('$baseUrl/api/brands/$id'),
+      headers: _headers(),
+      body: jsonEncode({
+        'name': name,
+        'category': category,
+        'countryCode': countryCode,
+        'websiteUrl': websiteUrl,
+      }),
+    );
+    return Brand.fromJson(_decodeOrThrow(res) as Map<String, dynamic>);
+  }
+
+  Future<void> deleteBrand(String id) async {
+    final res = await http.delete(
+      Uri.parse('$baseUrl/api/brands/$id'),
+      headers: _headers(),
+    );
+    _decodeOrThrow(res);
   }
 
   // Measurements

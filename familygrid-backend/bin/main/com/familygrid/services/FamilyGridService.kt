@@ -151,6 +151,17 @@ class FamilyGridService(private val repo: FamilyGridRepository) {
         return repo.createBrand(clean)
     }
 
+    fun updateBrand(rawId: String?, req: UpdateBrandRequest): Brand {
+        val id = Validators.requireUuid(rawId, "id")
+        val clean = req.copy(
+            name = Validators.requireNonBlank(req.name, "name", 1, 120),
+            category = Validators.requireOneOf(req.category, Validators.brandCategories, "category"),
+            countryCode = Validators.optionalCountryCode(req.countryCode),
+            websiteUrl = req.websiteUrl?.trim()?.ifBlank { null }
+        )
+        return repo.updateBrand(id, clean) ?: throw NotFoundException("Brand not found.")
+    }
+
     fun deleteBrand(rawId: String?): DeleteResponse {
         val id = Validators.requireUuid(rawId, "id")
         if (!repo.deleteBrand(id)) throw NotFoundException("Brand not found.")
