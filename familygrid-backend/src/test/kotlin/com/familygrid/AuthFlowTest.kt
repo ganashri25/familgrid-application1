@@ -46,6 +46,7 @@ private class InMemoryAuthRepository : AuthRepository {
     }
 
     override fun storeResetToken(userId: UUID, tokenHash: String, expiresAt: Instant) {
+        resetTokens.values.filter { it.userId == userId && !it.used }.forEach { it.used = true }
         resetTokens[tokenHash] = ResetEntry(userId, expiresAt)
     }
 
@@ -54,6 +55,15 @@ private class InMemoryAuthRepository : AuthRepository {
         if (entry.used || entry.expiresAt.isBefore(Instant.now())) return null
         entry.used = true
         return entry.userId
+    }
+
+    override fun resetPasswordWithToken(tokenHash: String, passwordHash: String): Boolean {
+        val userId = consumeResetToken(tokenHash) ?: return false
+        val existing = usersById[userId] ?: return false
+        if (!existing.summary.isActive) return false
+        updatePasswordHash(userId, passwordHash)
+        resetTokens.values.filter { it.userId == userId && !it.used }.forEach { it.used = true }
+        return true
     }
 
     override fun revokeToken(jti: String, expiresAt: Instant) {
@@ -158,5 +168,53 @@ class AuthFlowTest {
             header(HttpHeaders.Authorization, "Bearer $token")
         }
         assertEquals(HttpStatusCode.Unauthorized, meAfter.status)
+    }
+
+    @Test
+    fun fullResetPasswordFlowUpdatesPasswordAndPreventsReuse() = testApplication {
+        val authRepo = InMemoryAuthRepository()
+        application { module(StubFamilyGridRepository(), authRepo, initDatabase = false) }
+
+        val signupRes = client.post("/api/auth/signup") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"fullName":"Sam Rivera","email":"sam@familygrid.local","password":"OldPassword1"}""")
+        }
+        assertEquals(HttpStatusCode.Created, signupRes.status)
+        val userId = UUID.fromString(
+            Json.parseToJsonElement(signupRes.bodyAsText()).jsonObject["user"]!!.jsonObject["id"]!!.jsonPrimitive.content
+        )
+
+        // Store a known raw token hash directly (simulating email link delivery)
+        val rawToken = "abcdefghijklmnopqrstuvwxyz123456"
+        val tokenHash = com.familygrid.security.AuthConfig.sha256Hex(rawToken)
+        authRepo.storeResetToken(userId, tokenHash, Instant.now().plusSeconds(1800))
+
+        // Reset password succeeds
+        val resetRes = client.post("/api/auth/reset-password") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"token":"$rawToken","newPassword":"NewPassword2"}""")
+        }
+        assertEquals(HttpStatusCode.OK, resetRes.status)
+
+        // Reusing the same token must fail
+        val reuseRes = client.post("/api/auth/reset-password") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"token":"$rawToken","newPassword":"AnotherPassword3"}""")
+        }
+        assertEquals(HttpStatusCode.BadRequest, reuseRes.status)
+
+        // Old password no longer works
+        val oldLogin = client.post("/api/auth/login") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"email":"sam@familygrid.local","password":"OldPassword1"}""")
+        }
+        assertEquals(HttpStatusCode.Unauthorized, oldLogin.status)
+
+        // New password works
+        val newLogin = client.post("/api/auth/login") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"email":"sam@familygrid.local","password":"NewPassword2"}""")
+        }
+        assertEquals(HttpStatusCode.OK, newLogin.status)
     }
 }

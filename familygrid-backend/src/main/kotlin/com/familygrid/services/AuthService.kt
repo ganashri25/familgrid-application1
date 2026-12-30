@@ -80,7 +80,7 @@ class AuthService(private val repo: AuthRepository) {
         val record = repo.findUserByEmail(email)
         var devToken: String? = null
 
-        if (record != null) {
+        if (record != null && record.summary.isActive) {
             val rawToken = AuthConfig.generateResetToken()
             val tokenHash = AuthConfig.sha256Hex(rawToken)
             val expiresAt = Instant.now().plusSeconds(30 * 60L)
@@ -102,11 +102,12 @@ class AuthService(private val repo: AuthRepository) {
         validatePasswordStrength(req.newPassword, "newPassword")
 
         val tokenHash = AuthConfig.sha256Hex(rawToken)
-        val userId = repo.consumeResetToken(tokenHash)
-            ?: throw ValidationException("Reset token is invalid or expired.")
-
         val newHash = PasswordHasher.hash(req.newPassword)
-        repo.updatePasswordHash(userId, newHash)
+        val updated = repo.resetPasswordWithToken(tokenHash, newHash)
+        if (!updated) {
+            throw ValidationException("Reset token is invalid or expired.")
+        }
+
         return MessageResponse("Password reset successfully. You can now sign in with your new password.")
     }
 

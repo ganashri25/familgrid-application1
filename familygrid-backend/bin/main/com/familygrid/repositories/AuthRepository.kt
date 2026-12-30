@@ -20,6 +20,7 @@ interface AuthRepository {
     fun updatePasswordHash(userId: UUID, passwordHash: String)
     fun storeResetToken(userId: UUID, tokenHash: String, expiresAt: Instant)
     fun consumeResetToken(tokenHash: String): UUID?
+    fun resetPasswordWithToken(tokenHash: String, passwordHash: String): Boolean
     fun revokeToken(jti: String, expiresAt: Instant)
     fun isTokenRevoked(jti: String): Boolean
 }
@@ -81,13 +82,30 @@ class PostgresAuthRepository : AuthRepository {
     }
 
     override fun storeResetToken(userId: UUID, tokenHash: String, expiresAt: Instant): Unit = withConnection { c ->
-        c.prepareStatement(
-            "INSERT INTO password_reset_tokens (user_id, token_hash, expires_at) VALUES (?, ?, ?)"
-        ).use { stmt ->
-            stmt.setObject(1, userId)
-            stmt.setString(2, tokenHash)
-            stmt.setTimestamp(3, Timestamp.from(expiresAt))
-            stmt.executeUpdate()
+        val previousAutoCommit = c.autoCommit
+        c.autoCommit = false
+        try {
+            // Invalidate any previous unused reset tokens for this user so only the latest works.
+            c.prepareStatement(
+                "UPDATE password_reset_tokens SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL"
+            ).use { invalidate ->
+                invalidate.setObject(1, userId)
+                invalidate.executeUpdate()
+            }
+            c.prepareStatement(
+                "INSERT INTO password_reset_tokens (user_id, token_hash, expires_at) VALUES (?, ?, ?)"
+            ).use { insert ->
+                insert.setObject(1, userId)
+                insert.setString(2, tokenHash)
+                insert.setTimestamp(3, Timestamp.from(expiresAt))
+                insert.executeUpdate()
+            }
+            c.commit()
+        } catch (ex: Exception) {
+            c.rollback()
+            throw ex
+        } finally {
+            c.autoCommit = previousAutoCommit
         }
     }
 
@@ -104,6 +122,60 @@ class PostgresAuthRepository : AuthRepository {
             stmt.executeQuery().use { rs ->
                 if (rs.next()) rs.getObject("user_id", UUID::class.java) else null
             }
+        }
+    }
+
+    override fun resetPasswordWithToken(tokenHash: String, passwordHash: String): Boolean = withConnection { c ->
+        val previousAutoCommit = c.autoCommit
+        c.autoCommit = false
+        try {
+            val userId: UUID? = c.prepareStatement(
+                """
+                UPDATE password_reset_tokens
+                SET used_at = NOW()
+                WHERE token_hash = ? AND used_at IS NULL AND expires_at > NOW()
+                RETURNING user_id
+                """.trimIndent()
+            ).use { stmt ->
+                stmt.setString(1, tokenHash)
+                stmt.executeQuery().use { rs ->
+                    if (rs.next()) rs.getObject("user_id", UUID::class.java) else null
+                }
+            }
+
+            if (userId == null) {
+                c.rollback()
+                return@withConnection false
+            }
+
+            val updatedRows = c.prepareStatement(
+                "UPDATE users SET password_hash = ? WHERE id = ? AND is_active = TRUE"
+            ).use { stmt ->
+                stmt.setString(1, passwordHash)
+                stmt.setObject(2, userId)
+                stmt.executeUpdate()
+            }
+
+            if (updatedRows == 0) {
+                c.rollback()
+                return@withConnection false
+            }
+
+            // Also invalidate any other unused reset tokens for this user.
+            c.prepareStatement(
+                "UPDATE password_reset_tokens SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL"
+            ).use { stmt ->
+                stmt.setObject(1, userId)
+                stmt.executeUpdate()
+            }
+
+            c.commit()
+            true
+        } catch (ex: Exception) {
+            c.rollback()
+            throw ex
+        } finally {
+            c.autoCommit = previousAutoCommit
         }
     }
 
