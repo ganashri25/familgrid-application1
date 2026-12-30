@@ -79,8 +79,18 @@ export interface NoteItem {
   content: string;
 }
 
+export interface SearchResponse {
+  query: string;
+  type: string;
+  members: FamilyMember[];
+  brands: Brand[];
+  sizes: SavedSize[];
+  purchases: Purchase[];
+}
+
 export type TabKey =
   | 'home'
+  | 'search'
   | 'members'
   | 'measurements'
   | 'brands'

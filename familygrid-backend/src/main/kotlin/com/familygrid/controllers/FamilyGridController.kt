@@ -140,4 +140,11 @@ class FamilyGridController(private val service: FamilyGridService) {
     suspend fun deleteNote(call: ApplicationCall) {
         call.respond(service.deleteNote(call.parameters["id"]))
     }
+
+    // Search
+    suspend fun search(call: ApplicationCall) {
+        val q = call.request.queryParameters["q"]
+        val type = call.request.queryParameters["type"]
+        call.respond(service.search(q, type))
+    }
 }

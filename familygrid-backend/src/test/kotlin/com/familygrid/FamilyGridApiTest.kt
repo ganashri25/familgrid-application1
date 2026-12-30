@@ -124,6 +124,19 @@ private class InMemoryFamilyGridRepository : FamilyGridRepository {
         return updated
     }
     override fun deleteNote(id: UUID) = notes.removeIf { it.id == id.toString() }
+
+    override fun search(query: String, type: String): SearchResponse {
+        val q = query.trim().lowercase()
+        val includeAll = type == "all"
+        return SearchResponse(
+            query = query.trim(),
+            type = type,
+            members = if (includeAll || type == "members") members.filter { q.isEmpty() || it.fullName.lowercase().contains(q) } else emptyList(),
+            brands = if (includeAll || type == "brands") brands.filter { q.isEmpty() || it.name.lowercase().contains(q) } else emptyList(),
+            sizes = if (includeAll || type == "sizes") sizes.filter { q.isEmpty() || it.sizeLabel.lowercase().contains(q) } else emptyList(),
+            purchases = if (includeAll || type == "purchases") purchases.filter { q.isEmpty() || it.itemName.lowercase().contains(q) } else emptyList()
+        )
+    }
 }
 
 class FamilyGridApiTest {

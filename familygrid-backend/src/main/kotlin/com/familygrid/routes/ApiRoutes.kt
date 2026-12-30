@@ -7,6 +7,8 @@ fun Route.apiRoutes(controller: FamilyGridController) {
     route("/api") {
         get("/health") { controller.health(call) }
 
+        get("/search") { controller.search(call) }
+
         route("/users") {
             get { controller.listUsers(call) }
             post { controller.createUser(call) }

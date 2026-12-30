@@ -53,6 +53,9 @@ interface FamilyGridRepository {
     fun createNote(req: CreateNoteRequest, userId: UUID, memberId: UUID?, brandId: UUID?, purchaseId: UUID?): NoteItem
     fun updateNote(id: UUID, req: UpdateNoteRequest, memberId: UUID?, brandId: UUID?, purchaseId: UUID?): NoteItem?
     fun deleteNote(id: UUID): Boolean
+
+    // Search
+    fun search(query: String, type: String): SearchResponse
 }
 
 class PostgresFamilyGridRepository : FamilyGridRepository {
@@ -468,6 +471,95 @@ class PostgresFamilyGridRepository : FamilyGridRepository {
     }
 
     override fun deleteNote(id: UUID): Boolean = deleteById("notes", id)
+
+    override fun search(query: String, type: String): SearchResponse = withConnection { c ->
+        val pattern = "%${query.trim()}%"
+        val includeAll = type == "all"
+
+        val members = if (includeAll || type == "members") {
+            val list = mutableListOf<FamilyMember>()
+            c.prepareStatement(
+                """
+                SELECT id, user_id, full_name, relationship, gender, birth_date, email, created_at, updated_at
+                FROM family_members
+                WHERE full_name ILIKE ? OR relationship ILIKE ? OR COALESCE(email, '') ILIKE ?
+                ORDER BY full_name
+                """.trimIndent()
+            ).use { stmt ->
+                stmt.setString(1, pattern)
+                stmt.setString(2, pattern)
+                stmt.setString(3, pattern)
+                stmt.executeQuery().use { rs -> while (rs.next()) list.add(rs.toFamilyMember()) }
+            }
+            list
+        } else emptyList()
+
+        val brands = if (includeAll || type == "brands") {
+            val list = mutableListOf<Brand>()
+            c.prepareStatement(
+                """
+                SELECT id, name, category, country_code, website_url, created_at, updated_at
+                FROM brands
+                WHERE name ILIKE ? OR category ILIKE ? OR COALESCE(country_code, '') ILIKE ?
+                ORDER BY name
+                """.trimIndent()
+            ).use { stmt ->
+                stmt.setString(1, pattern)
+                stmt.setString(2, pattern)
+                stmt.setString(3, pattern)
+                stmt.executeQuery().use { rs -> while (rs.next()) list.add(rs.toBrand()) }
+            }
+            list
+        } else emptyList()
+
+        val sizes = if (includeAll || type == "sizes") {
+            val list = mutableListOf<SavedSize>()
+            c.prepareStatement(
+                """
+                SELECT id, family_member_id, brand_id, category, size_label, fit_preference, confidence, notes, created_at, updated_at
+                FROM sizes
+                WHERE category ILIKE ? OR size_label ILIKE ? OR fit_preference ILIKE ? OR COALESCE(notes, '') ILIKE ?
+                ORDER BY updated_at DESC
+                """.trimIndent()
+            ).use { stmt ->
+                stmt.setString(1, pattern)
+                stmt.setString(2, pattern)
+                stmt.setString(3, pattern)
+                stmt.setString(4, pattern)
+                stmt.executeQuery().use { rs -> while (rs.next()) list.add(rs.toSavedSize()) }
+            }
+            list
+        } else emptyList()
+
+        val purchases = if (includeAll || type == "purchases") {
+            val list = mutableListOf<Purchase>()
+            c.prepareStatement(
+                """
+                SELECT id, family_member_id, brand_id, item_name, category, size_label, price, currency, purchased_at, store_name, fit_rating, status, notes, created_at, updated_at
+                FROM purchases
+                WHERE item_name ILIKE ? OR category ILIKE ? OR COALESCE(size_label, '') ILIKE ? OR status ILIKE ? OR COALESCE(notes, '') ILIKE ?
+                ORDER BY purchased_at DESC
+                """.trimIndent()
+            ).use { stmt ->
+                stmt.setString(1, pattern)
+                stmt.setString(2, pattern)
+                stmt.setString(3, pattern)
+                stmt.setString(4, pattern)
+                stmt.setString(5, pattern)
+                stmt.executeQuery().use { rs -> while (rs.next()) list.add(rs.toPurchase()) }
+            }
+            list
+        } else emptyList()
+
+        SearchResponse(
+            query = query.trim(),
+            type = type,
+            members = members,
+            brands = brands,
+            sizes = sizes,
+            purchases = purchases
+        )
+    }
 
     override fun updateNote(
         id: UUID,

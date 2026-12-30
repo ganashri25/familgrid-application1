@@ -7,6 +7,7 @@ import {
   NoteItem,
   Purchase,
   SavedSize,
+  SearchResponse,
 } from '../types/api';
 
 export const DEFAULT_API_BASE_URL =
@@ -341,3 +342,20 @@ export const deleteNote = (baseUrl: string, id: string, token?: string | null) =
     { method: 'DELETE' },
     token
   );
+
+// Global Search (real PostgreSQL backend)
+export const searchAll = (
+  baseUrl: string,
+  query: string,
+  type: 'all' | 'members' | 'brands' | 'sizes' | 'purchases' = 'all',
+  token?: string | null
+) => {
+  const params = new URLSearchParams();
+  params.set('q', query);
+  params.set('type', type);
+  return fetchJson<SearchResponse>(
+    `${baseUrl}/api/search?${params.toString()}`,
+    undefined,
+    token
+  );
+};

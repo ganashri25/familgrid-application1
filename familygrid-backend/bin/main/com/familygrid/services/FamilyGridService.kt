@@ -285,4 +285,17 @@ class FamilyGridService(private val repo: FamilyGridRepository) {
         if (!repo.deleteNote(id)) throw NotFoundException("Note not found.")
         return DeleteResponse(deleted = true, id = id.toString())
     }
+
+    // Search
+    fun search(rawQuery: String?, rawType: String?): SearchResponse {
+        val allowed = setOf("all", "members", "brands", "sizes", "purchases")
+        val type = rawType?.trim()?.lowercase()?.ifBlank { "all" } ?: "all"
+        if (type !in allowed) {
+            throw com.familygrid.exceptions.ValidationException(
+                "type must be one of: ${allowed.sorted().joinToString(", ")}."
+            )
+        }
+        val q = rawQuery?.trim().orEmpty()
+        return repo.search(q, type)
+    }
 }

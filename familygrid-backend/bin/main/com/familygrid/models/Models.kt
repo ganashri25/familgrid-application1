@@ -264,3 +264,14 @@ data class UpdateNoteRequest(
     val title: String? = null,
     val content: String
 )
+
+// 8. Global Search
+@Serializable
+data class SearchResponse(
+    val query: String,
+    val type: String,
+    val members: List<FamilyMember> = emptyList(),
+    val brands: List<Brand> = emptyList(),
+    val sizes: List<SavedSize> = emptyList(),
+    val purchases: List<Purchase> = emptyList()
+)

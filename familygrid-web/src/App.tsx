@@ -4,6 +4,7 @@ import { NavBar } from './components/NavBar';
 import { WelcomeScreen } from './screens/WelcomeScreen';
 import { AuthScreen } from './screens/AuthScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { SearchScreen } from './screens/SearchScreen';
 import { MembersScreen } from './screens/MembersScreen';
 import { MeasurementsScreen } from './screens/MeasurementsScreen';
 import { BrandsScreen } from './screens/BrandsScreen';
@@ -133,6 +134,13 @@ export default function App() {
               apiBaseUrl={apiBaseUrl}
               token={token}
               userName={user.fullName}
+              onNavigate={setActiveTab}
+            />
+          )}
+          {activeTab === 'search' && (
+            <SearchScreen
+              apiBaseUrl={apiBaseUrl}
+              token={token}
               onNavigate={setActiveTab}
             />
           )}
