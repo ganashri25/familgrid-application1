@@ -1,0 +1,23 @@
+# Node / React Native Web
+familygrid-web/node_modules/
+familygrid-web/dist/
+*.log
+
+# Kotlin / Gradle
+familygrid-backend/.gradle/
+familygrid-backend/build/
+
+# Flutter
+familygrid-mobile/.dart_tool/
+familygrid-mobile/build/
+familygrid-mobile/.flutter-plugins*
+familygrid-mobile/.packages
+
+# Env files
+.env
+**/.env
+
+# OS / IDE
+.DS_Store
+.idea/
+*.iml
