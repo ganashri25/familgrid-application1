@@ -255,3 +255,12 @@ data class CreateNoteRequest(
     val title: String? = null,
     val content: String
 )
+
+@Serializable
+data class UpdateNoteRequest(
+    val familyMemberId: String? = null,
+    val brandId: String? = null,
+    val purchaseId: String? = null,
+    val title: String? = null,
+    val content: String
+)

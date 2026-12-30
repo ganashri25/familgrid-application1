@@ -132,6 +132,11 @@ class FamilyGridController(private val service: FamilyGridService) {
         call.respond(HttpStatusCode.Created, service.createNote(req))
     }
 
+    suspend fun updateNote(call: ApplicationCall) {
+        val req = call.receive<UpdateNoteRequest>()
+        call.respond(service.updateNote(call.parameters["id"], req))
+    }
+
     suspend fun deleteNote(call: ApplicationCall) {
         call.respond(service.deleteNote(call.parameters["id"]))
     }

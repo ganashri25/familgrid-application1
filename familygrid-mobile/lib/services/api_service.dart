@@ -405,6 +405,7 @@ class ApiService {
 
   Future<NoteItem> createNote({
     required String userId,
+    String? familyMemberId,
     String? title,
     required String content,
   }) async {
@@ -413,10 +414,37 @@ class ApiService {
       headers: _headers(),
       body: jsonEncode({
         'userId': userId,
+        'familyMemberId': familyMemberId,
         'title': title,
         'content': content,
       }),
     );
     return NoteItem.fromJson(_decodeOrThrow(res) as Map<String, dynamic>);
+  }
+
+  Future<NoteItem> updateNote({
+    required String id,
+    String? familyMemberId,
+    String? title,
+    required String content,
+  }) async {
+    final res = await http.put(
+      Uri.parse('$baseUrl/api/notes/$id'),
+      headers: _headers(),
+      body: jsonEncode({
+        'familyMemberId': familyMemberId,
+        'title': title,
+        'content': content,
+      }),
+    );
+    return NoteItem.fromJson(_decodeOrThrow(res) as Map<String, dynamic>);
+  }
+
+  Future<void> deleteNote(String id) async {
+    final res = await http.delete(
+      Uri.parse('$baseUrl/api/notes/$id'),
+      headers: _headers(),
+    );
+    _decodeOrThrow(res);
   }
 }

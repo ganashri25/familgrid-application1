@@ -51,6 +51,7 @@ interface FamilyGridRepository {
     // Notes
     fun listNotes(memberId: UUID?): List<NoteItem>
     fun createNote(req: CreateNoteRequest, userId: UUID, memberId: UUID?, brandId: UUID?, purchaseId: UUID?): NoteItem
+    fun updateNote(id: UUID, req: UpdateNoteRequest, memberId: UUID?, brandId: UUID?, purchaseId: UUID?): NoteItem?
     fun deleteNote(id: UUID): Boolean
 }
 
@@ -467,6 +468,33 @@ class PostgresFamilyGridRepository : FamilyGridRepository {
     }
 
     override fun deleteNote(id: UUID): Boolean = deleteById("notes", id)
+
+    override fun updateNote(
+        id: UUID,
+        req: UpdateNoteRequest,
+        memberId: UUID?,
+        brandId: UUID?,
+        purchaseId: UUID?
+    ): NoteItem? = withConnection { c ->
+        c.prepareStatement(
+            """
+            UPDATE notes
+            SET family_member_id = ?, brand_id = ?, purchase_id = ?, title = ?, content = ?
+            WHERE id = ?
+            RETURNING id, user_id, family_member_id, brand_id, purchase_id, title, content, created_at, updated_at
+            """.trimIndent()
+        ).use { stmt ->
+            if (memberId == null) stmt.setNull(1, Types.OTHER) else stmt.setObject(1, memberId)
+            if (brandId == null) stmt.setNull(2, Types.OTHER) else stmt.setObject(2, brandId)
+            if (purchaseId == null) stmt.setNull(3, Types.OTHER) else stmt.setObject(3, purchaseId)
+            stmt.setNullableString(4, req.title)
+            stmt.setString(5, req.content)
+            stmt.setObject(6, id)
+            stmt.executeQuery().use { rs ->
+                if (rs.next()) rs.toNoteItem() else null
+            }
+        }
+    }
 
     private fun deleteById(table: String, id: UUID): Boolean = withConnection { c ->
         // Table name is strictly internal (never user input)

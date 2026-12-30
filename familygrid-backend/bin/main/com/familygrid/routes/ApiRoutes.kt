@@ -51,6 +51,7 @@ fun Route.apiRoutes(controller: FamilyGridController) {
         route("/notes") {
             get { controller.listNotes(call) }
             post { controller.createNote(call) }
+            put("/{id}") { controller.updateNote(call) }
             delete("/{id}") { controller.deleteNote(call) }
         }
     }

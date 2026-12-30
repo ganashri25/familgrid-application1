@@ -305,12 +305,33 @@ export const getNotes = (baseUrl: string, token?: string | null) =>
 
 export const createNote = (
   baseUrl: string,
-  payload: { userId: string; title?: string; content: string },
+  payload: {
+    userId: string;
+    familyMemberId?: string;
+    title?: string;
+    content: string;
+  },
   token?: string | null
 ) =>
   fetchJson<NoteItem>(
     `${baseUrl}/api/notes`,
     { method: 'POST', body: JSON.stringify(payload) },
+    token
+  );
+
+export const updateNote = (
+  baseUrl: string,
+  id: string,
+  payload: {
+    familyMemberId?: string;
+    title?: string;
+    content: string;
+  },
+  token?: string | null
+) =>
+  fetchJson<NoteItem>(
+    `${baseUrl}/api/notes/${id}`,
+    { method: 'PUT', body: JSON.stringify(payload) },
     token
   );
 

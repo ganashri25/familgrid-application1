@@ -116,6 +116,13 @@ private class InMemoryFamilyGridRepository : FamilyGridRepository {
         notes.add(n)
         return n
     }
+    override fun updateNote(id: UUID, req: UpdateNoteRequest, memberId: UUID?, brandId: UUID?, purchaseId: UUID?): NoteItem? {
+        val idx = notes.indexOfFirst { it.id == id.toString() }
+        if (idx < 0) return null
+        val updated = notes[idx].copy(familyMemberId = memberId?.toString(), brandId = brandId?.toString(), purchaseId = purchaseId?.toString(), title = req.title, content = req.content, updatedAt = now())
+        notes[idx] = updated
+        return updated
+    }
     override fun deleteNote(id: UUID) = notes.removeIf { it.id == id.toString() }
 }
 

@@ -267,6 +267,19 @@ class FamilyGridService(private val repo: FamilyGridRepository) {
         return repo.createNote(clean, userId, memberId, brandId, purchaseId)
     }
 
+    fun updateNote(rawId: String?, req: UpdateNoteRequest): NoteItem {
+        val id = Validators.requireUuid(rawId, "id")
+        val memberId = Validators.optionalUuid(req.familyMemberId, "familyMemberId")
+        val brandId = Validators.optionalUuid(req.brandId, "brandId")
+        val purchaseId = Validators.optionalUuid(req.purchaseId, "purchaseId")
+        val clean = req.copy(
+            title = req.title?.trim()?.ifBlank { null },
+            content = Validators.requireNonBlank(req.content, "content", 1, 4000)
+        )
+        return repo.updateNote(id, clean, memberId, brandId, purchaseId)
+            ?: throw NotFoundException("Note not found.")
+    }
+
     fun deleteNote(rawId: String?): DeleteResponse {
         val id = Validators.requireUuid(rawId, "id")
         if (!repo.deleteNote(id)) throw NotFoundException("Note not found.")
