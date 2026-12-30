@@ -119,6 +119,19 @@ class FamilyGridService(private val repo: FamilyGridRepository) {
         return repo.createMeasurement(clean, memberId)
     }
 
+    fun updateMeasurement(rawId: String?, req: UpdateMeasurementRequest): Measurement {
+        val id = Validators.requireUuid(rawId, "id")
+        val clean = req.copy(
+            category = Validators.requireOneOf(req.category, Validators.measurementCategories, "category"),
+            measurementType = Validators.requireNonBlank(req.measurementType, "measurementType", 1, 60),
+            value = Validators.requirePositive(req.value, "value"),
+            unit = Validators.requireOneOf(req.unit, Validators.units, "unit"),
+            source = Validators.requireOneOf(req.source, Validators.measurementSources, "source"),
+            notes = req.notes?.trim()?.ifBlank { null }
+        )
+        return repo.updateMeasurement(id, clean) ?: throw NotFoundException("Measurement not found.")
+    }
+
     fun deleteMeasurement(rawId: String?): DeleteResponse {
         val id = Validators.requireUuid(rawId, "id")
         if (!repo.deleteMeasurement(id)) throw NotFoundException("Measurement not found.")

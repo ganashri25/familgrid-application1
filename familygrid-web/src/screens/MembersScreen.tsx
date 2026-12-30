@@ -102,6 +102,13 @@ export const MembersScreen: React.FC<MembersScreenProps> = ({
       setError('Birth date must be formatted as YYYY-MM-DD.');
       return;
     }
+    if (
+      email.trim() &&
+      !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email.trim())
+    ) {
+      setError('Please enter a valid email address.');
+      return;
+    }
 
     setSaving(true);
     setError(null);

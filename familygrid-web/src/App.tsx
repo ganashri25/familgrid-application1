@@ -5,6 +5,7 @@ import { WelcomeScreen } from './screens/WelcomeScreen';
 import { AuthScreen } from './screens/AuthScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { MembersScreen } from './screens/MembersScreen';
+import { MeasurementsScreen } from './screens/MeasurementsScreen';
 import { BrandsScreen } from './screens/BrandsScreen';
 import { SizesScreen } from './screens/SizesScreen';
 import { PurchasesScreen } from './screens/PurchasesScreen';
@@ -137,6 +138,9 @@ export default function App() {
           )}
           {activeTab === 'members' && (
             <MembersScreen apiBaseUrl={apiBaseUrl} token={token} userId={user.id} />
+          )}
+          {activeTab === 'measurements' && (
+            <MeasurementsScreen apiBaseUrl={apiBaseUrl} token={token} />
           )}
           {activeTab === 'brands' && (
             <BrandsScreen apiBaseUrl={apiBaseUrl} token={token} />

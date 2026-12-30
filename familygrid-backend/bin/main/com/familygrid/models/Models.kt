@@ -107,6 +107,16 @@ data class CreateMeasurementRequest(
     val notes: String? = null
 )
 
+@Serializable
+data class UpdateMeasurementRequest(
+    val category: String,
+    val measurementType: String,
+    val value: Double,
+    val unit: String,
+    val source: String = "manual",
+    val notes: String? = null
+)
+
 // 4. Brands
 @Serializable
 data class Brand(

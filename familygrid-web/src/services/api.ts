@@ -2,6 +2,7 @@ import {
   Brand,
   FamilyMember,
   HealthResponse,
+  Measurement,
   MembersResponse,
   NoteItem,
   Purchase,
@@ -90,6 +91,69 @@ export const deleteMember = (baseUrl: string, id: string, token?: string | null)
   fetchJson<{ deleted: boolean; id: string }>(
     `${baseUrl}/api/members/${id}`,
     { method: 'DELETE' },
+    token
+  );
+
+// Measurements
+export const getMeasurements = (
+  baseUrl: string,
+  token?: string | null,
+  memberId?: string
+) =>
+  fetchJson<Measurement[]>(
+    memberId
+      ? `${baseUrl}/api/measurements?memberId=${encodeURIComponent(memberId)}`
+      : `${baseUrl}/api/measurements`,
+    undefined,
+    token
+  );
+
+export const createMeasurement = (
+  baseUrl: string,
+  payload: {
+    familyMemberId: string;
+    category: string;
+    measurementType: string;
+    value: number;
+    unit: string;
+    source?: string;
+    notes?: string;
+  },
+  token?: string | null
+) =>
+  fetchJson<Measurement>(
+    `${baseUrl}/api/measurements`,
+    { method: 'POST', body: JSON.stringify(payload) },
+    token
+  );
+
+export const deleteMeasurement = (
+  baseUrl: string,
+  id: string,
+  token?: string | null
+) =>
+  fetchJson<{ deleted: boolean; id: string }>(
+    `${baseUrl}/api/measurements/${id}`,
+    { method: 'DELETE' },
+    token
+  );
+
+export const updateMeasurement = (
+  baseUrl: string,
+  id: string,
+  payload: {
+    category: string;
+    measurementType: string;
+    value: number;
+    unit: string;
+    source?: string;
+    notes?: string;
+  },
+  token?: string | null
+) =>
+  fetchJson<Measurement>(
+    `${baseUrl}/api/measurements/${id}`,
+    { method: 'PUT', body: JSON.stringify(payload) },
     token
   );
 

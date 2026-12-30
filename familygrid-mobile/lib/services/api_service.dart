@@ -147,6 +147,63 @@ class ApiService {
         .toList();
   }
 
+  Future<Measurement> createMeasurement({
+    required String familyMemberId,
+    required String category,
+    required String measurementType,
+    required double value,
+    required String unit,
+    String source = 'manual',
+    String? notes,
+  }) async {
+    final res = await http.post(
+      Uri.parse('$baseUrl/api/measurements'),
+      headers: _headers(),
+      body: jsonEncode({
+        'familyMemberId': familyMemberId,
+        'category': category,
+        'measurementType': measurementType,
+        'value': value,
+        'unit': unit,
+        'source': source,
+        'notes': notes,
+      }),
+    );
+    return Measurement.fromJson(_decodeOrThrow(res) as Map<String, dynamic>);
+  }
+
+  Future<void> deleteMeasurement(String id) async {
+    final res = await http.delete(
+      Uri.parse('$baseUrl/api/measurements/$id'),
+      headers: _headers(),
+    );
+    _decodeOrThrow(res);
+  }
+
+  Future<Measurement> updateMeasurement({
+    required String id,
+    required String category,
+    required String measurementType,
+    required double value,
+    required String unit,
+    String source = 'manual',
+    String? notes,
+  }) async {
+    final res = await http.put(
+      Uri.parse('$baseUrl/api/measurements/$id'),
+      headers: _headers(),
+      body: jsonEncode({
+        'category': category,
+        'measurementType': measurementType,
+        'value': value,
+        'unit': unit,
+        'source': source,
+        'notes': notes,
+      }),
+    );
+    return Measurement.fromJson(_decodeOrThrow(res) as Map<String, dynamic>);
+  }
+
   // Sizes
   Future<List<SavedSize>> getSizes({String? memberId}) async {
     final uri = memberId == null

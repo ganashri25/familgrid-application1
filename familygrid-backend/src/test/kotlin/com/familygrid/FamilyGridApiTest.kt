@@ -56,6 +56,13 @@ private class InMemoryFamilyGridRepository : FamilyGridRepository {
         measurements.add(m)
         return m
     }
+    override fun updateMeasurement(id: UUID, req: UpdateMeasurementRequest): Measurement? {
+        val idx = measurements.indexOfFirst { it.id == id.toString() }
+        if (idx < 0) return null
+        val updated = measurements[idx].copy(category = req.category, measurementType = req.measurementType, value = req.value, unit = req.unit, source = req.source, notes = req.notes, updatedAt = now())
+        measurements[idx] = updated
+        return updated
+    }
     override fun deleteMeasurement(id: UUID) = measurements.removeIf { it.id == id.toString() }
 
     override fun listBrands() = brands.toList()

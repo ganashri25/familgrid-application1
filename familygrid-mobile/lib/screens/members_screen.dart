@@ -155,6 +155,23 @@ class _MembersScreenState extends State<MembersScreen> {
       });
       return;
     }
+    if (email.isNotEmpty &&
+        !RegExp(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
+            .hasMatch(email)) {
+      setState(() {
+        _error = 'Please enter a valid email address.';
+        _success = null;
+      });
+      return;
+    }
+    if (birthDate.isNotEmpty &&
+        !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(birthDate)) {
+      setState(() {
+        _error = 'Birth date must be formatted as YYYY-MM-DD.';
+        _success = null;
+      });
+      return;
+    }
 
     setState(() {
       _error = null;

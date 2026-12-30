@@ -27,6 +27,7 @@ interface FamilyGridRepository {
     // Measurements
     fun listMeasurements(memberId: UUID?): List<Measurement>
     fun createMeasurement(req: CreateMeasurementRequest, memberId: UUID): Measurement
+    fun updateMeasurement(id: UUID, req: UpdateMeasurementRequest): Measurement?
     fun deleteMeasurement(id: UUID): Boolean
 
     // Brands
@@ -198,6 +199,28 @@ class PostgresFamilyGridRepository : FamilyGridRepository {
     }
 
     override fun deleteMeasurement(id: UUID): Boolean = deleteById("measurements", id)
+
+    override fun updateMeasurement(id: UUID, req: UpdateMeasurementRequest): Measurement? = withConnection { c ->
+        c.prepareStatement(
+            """
+            UPDATE measurements
+            SET category = ?, measurement_type = ?, value = ?, unit = ?, source = ?, notes = ?
+            WHERE id = ?
+            RETURNING id, family_member_id, category, measurement_type, value, unit, measured_at, source, notes, created_at, updated_at
+            """.trimIndent()
+        ).use { stmt ->
+            stmt.setString(1, req.category)
+            stmt.setString(2, req.measurementType)
+            stmt.setBigDecimal(3, BigDecimal.valueOf(req.value))
+            stmt.setString(4, req.unit)
+            stmt.setString(5, req.source)
+            stmt.setNullableString(6, req.notes)
+            stmt.setObject(7, id)
+            stmt.executeQuery().use { rs ->
+                if (rs.next()) rs.toMeasurement() else null
+            }
+        }
+    }
 
     override fun listBrands(): List<Brand> = withConnection { c ->
         val list = mutableListOf<Brand>()

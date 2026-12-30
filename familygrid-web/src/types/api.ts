@@ -22,6 +22,18 @@ export interface MembersResponse {
   members: FamilyMember[];
 }
 
+export interface Measurement {
+  id: string;
+  familyMemberId: string;
+  category: string;
+  measurementType: string;
+  value: number;
+  unit: string;
+  measuredAt: string;
+  source: string;
+  notes?: string | null;
+}
+
 export interface Brand {
   id: string;
   name: string;
@@ -69,6 +81,7 @@ export interface NoteItem {
 export type TabKey =
   | 'home'
   | 'members'
+  | 'measurements'
   | 'brands'
   | 'sizes'
   | 'purchases'

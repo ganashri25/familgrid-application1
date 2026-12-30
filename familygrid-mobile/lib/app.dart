@@ -6,6 +6,7 @@ import 'screens/auth_screen.dart';
 import 'screens/brands_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/members_screen.dart';
+import 'screens/measurements_screen.dart';
 import 'screens/notes_screen.dart';
 import 'screens/purchases_screen.dart';
 import 'screens/settings_screen.dart';
@@ -104,6 +105,13 @@ class _FamilyGridAppState extends State<FamilyGridApp> {
                   builder: (_) => _shell(
                     title: 'Members',
                     body: MembersScreen(authState: _authState),
+                  ),
+                );
+              case AppRoutes.measurements:
+                return MaterialPageRoute(
+                  builder: (_) => _shell(
+                    title: 'Measurements',
+                    body: MeasurementsScreen(authState: _authState),
                   ),
                 );
               case AppRoutes.brands:

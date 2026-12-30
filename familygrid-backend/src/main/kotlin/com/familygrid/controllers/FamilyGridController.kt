@@ -56,6 +56,11 @@ class FamilyGridController(private val service: FamilyGridService) {
         call.respond(HttpStatusCode.Created, service.createMeasurement(req))
     }
 
+    suspend fun updateMeasurement(call: ApplicationCall) {
+        val req = call.receive<UpdateMeasurementRequest>()
+        call.respond(service.updateMeasurement(call.parameters["id"], req))
+    }
+
     suspend fun deleteMeasurement(call: ApplicationCall) {
         call.respond(service.deleteMeasurement(call.parameters["id"]))
     }

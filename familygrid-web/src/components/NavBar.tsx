@@ -13,6 +13,7 @@ interface NavBarProps {
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'home', label: 'Home' },
   { key: 'members', label: 'Members' },
+  { key: 'measurements', label: 'Measurements' },
   { key: 'brands', label: 'Brands' },
   { key: 'sizes', label: 'Sizes' },
   { key: 'purchases', label: 'Purchases' },

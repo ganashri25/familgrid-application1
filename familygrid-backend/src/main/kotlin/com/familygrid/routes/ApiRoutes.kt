@@ -23,6 +23,7 @@ fun Route.apiRoutes(controller: FamilyGridController) {
         route("/measurements") {
             get { controller.listMeasurements(call) }
             post { controller.createMeasurement(call) }
+            put("/{id}") { controller.updateMeasurement(call) }
             delete("/{id}") { controller.deleteMeasurement(call) }
         }
 
