@@ -6,11 +6,15 @@ enum _AuthMode { login, signup, forgot, reset }
 
 class AuthScreen extends StatefulWidget {
   final String apiBaseUrl;
+  final bool startInSignup;
+  final VoidCallback? onBackToWelcome;
   final ValueChanged<AuthResult> onAuthenticated;
 
   const AuthScreen({
     super.key,
     required this.apiBaseUrl,
+    this.startInSignup = false,
+    this.onBackToWelcome,
     required this.onAuthenticated,
   });
 
@@ -19,7 +23,13 @@ class AuthScreen extends StatefulWidget {
 }
 
 class _AuthScreenState extends State<AuthScreen> {
-  _AuthMode _mode = _AuthMode.login;
+  late _AuthMode _mode;
+
+  @override
+  void initState() {
+    super.initState();
+    _mode = widget.startInSignup ? _AuthMode.signup : _AuthMode.login;
+  }
   final _nameCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
@@ -199,6 +209,19 @@ class _AuthScreenState extends State<AuthScreen> {
                                           : 'Reset Password',
                             ),
                     ),
+                    if (widget.onBackToWelcome != null) ...[
+                      const SizedBox(height: 8),
+                      TextButton(
+                        onPressed: widget.onBackToWelcome,
+                        child: const Text(
+                          '← Back to Welcome',
+                          style: TextStyle(
+                            color: AppTheme.teal,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

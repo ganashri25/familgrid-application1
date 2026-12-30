@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, StyleSheet, ActivityIndicator } from 'react-native-web';
 import { NavBar } from './components/NavBar';
+import { WelcomeScreen } from './screens/WelcomeScreen';
 import { AuthScreen } from './screens/AuthScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { MembersScreen } from './screens/MembersScreen';
@@ -28,6 +29,7 @@ export default function App() {
   });
   const [user, setUser] = useState<UserSummary | null>(null);
   const [checkingSession, setCheckingSession] = useState<boolean>(!!token);
+  const [unauthView, setUnauthView] = useState<'welcome' | 'login' | 'signup'>('welcome');
 
   useEffect(() => {
     if (!token) {
@@ -97,9 +99,19 @@ export default function App() {
   }
 
   if (!user || !token) {
+    if (unauthView === 'welcome') {
+      return (
+        <WelcomeScreen
+          onGetStarted={() => setUnauthView('signup')}
+          onLogin={() => setUnauthView('login')}
+        />
+      );
+    }
     return (
       <AuthScreen
         apiBaseUrl={apiBaseUrl}
+        initialMode={unauthView}
+        onBackToWelcome={() => setUnauthView('welcome')}
         onAuthenticated={handleAuthenticated}
       />
     );

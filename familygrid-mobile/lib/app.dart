@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'providers/auth_state.dart';
 import 'routes/app_routes.dart';
+import 'screens/welcome_screen.dart';
 import 'screens/auth_screen.dart';
 import 'screens/brands_screen.dart';
 import 'screens/home_screen.dart';
@@ -21,6 +22,7 @@ class FamilyGridApp extends StatefulWidget {
 class _FamilyGridAppState extends State<FamilyGridApp> {
   final AuthState _authState = AuthState();
   int _tabIndex = 0;
+  String _unauthView = 'welcome';
 
   @override
   void dispose() {
@@ -66,10 +68,17 @@ class _FamilyGridAppState extends State<FamilyGridApp> {
           return MaterialApp(
             title: 'FamilyGrid',
             theme: AppTheme.light(),
-            home: AuthScreen(
-              apiBaseUrl: _authState.apiBaseUrl,
-              onAuthenticated: _authState.setSession,
-            ),
+            home: _unauthView == 'welcome'
+                ? WelcomeScreen(
+                    onGetStarted: () => setState(() => _unauthView = 'signup'),
+                    onLogin: () => setState(() => _unauthView = 'login'),
+                  )
+                : AuthScreen(
+                    apiBaseUrl: _authState.apiBaseUrl,
+                    startInSignup: _unauthView == 'signup',
+                    onBackToWelcome: () => setState(() => _unauthView = 'welcome'),
+                    onAuthenticated: _authState.setSession,
+                  ),
           );
         }
 

@@ -13,14 +13,18 @@ type AuthMode = 'login' | 'signup' | 'forgot' | 'reset';
 
 interface AuthScreenProps {
   apiBaseUrl: string;
+  initialMode?: AuthMode;
+  onBackToWelcome?: () => void;
   onAuthenticated: (auth: AuthResponse) => void;
 }
 
 export const AuthScreen: React.FC<AuthScreenProps> = ({
   apiBaseUrl,
+  initialMode = 'login',
+  onBackToWelcome,
   onAuthenticated,
 }) => {
-  const [mode, setMode] = useState<AuthMode>('login');
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -218,6 +222,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         </Pressable>
 
         <Text style={styles.apiNote}>Connected backend: {apiBaseUrl}</Text>
+        {onBackToWelcome && (
+          <Pressable onPress={onBackToWelcome} style={{ marginTop: 8, alignSelf: 'center' }}>
+            <Text style={{ color: colors.teal, fontSize: 13, fontWeight: '500' }}>
+              ← Back to Welcome
+            </Text>
+          </Pressable>
+        )}
       </View>
     </View>
   );
