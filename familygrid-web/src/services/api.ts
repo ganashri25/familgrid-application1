@@ -244,6 +244,61 @@ export const deleteSize = (baseUrl: string, id: string, token?: string | null) =
 export const getPurchases = (baseUrl: string, token?: string | null) =>
   fetchJson<Purchase[]>(`${baseUrl}/api/purchases`, undefined, token);
 
+export const createPurchase = (
+  baseUrl: string,
+  payload: {
+    familyMemberId: string;
+    brandId?: string;
+    itemName: string;
+    category: string;
+    sizeLabel?: string;
+    price?: number;
+    currency?: string;
+    purchasedAt?: string;
+    storeName?: string;
+    fitRating?: number;
+    status?: string;
+    notes?: string;
+  },
+  token?: string | null
+) =>
+  fetchJson<Purchase>(
+    `${baseUrl}/api/purchases`,
+    { method: 'POST', body: JSON.stringify(payload) },
+    token
+  );
+
+export const updatePurchase = (
+  baseUrl: string,
+  id: string,
+  payload: {
+    brandId?: string;
+    itemName: string;
+    category: string;
+    sizeLabel?: string;
+    price?: number;
+    currency?: string;
+    purchasedAt?: string;
+    storeName?: string;
+    fitRating?: number;
+    status?: string;
+    notes?: string;
+  },
+  token?: string | null
+) =>
+  fetchJson<Purchase>(
+    `${baseUrl}/api/purchases/${id}`,
+    { method: 'PUT', body: JSON.stringify(payload) },
+    token
+  );
+
+export const deletePurchase = (baseUrl: string, id: string, token?: string | null) =>
+  fetchJson<{ deleted: boolean; id: string }>(
+    `${baseUrl}/api/purchases/${id}`,
+    { method: 'DELETE' },
+    token
+  );
+
 // Notes
 export const getNotes = (baseUrl: string, token?: string | null) =>
   fetchJson<NoteItem[]>(`${baseUrl}/api/notes`, undefined, token);

@@ -97,9 +97,16 @@ private class InMemoryFamilyGridRepository : FamilyGridRepository {
 
     override fun listPurchases(memberId: UUID?) = if (memberId == null) purchases.toList() else purchases.filter { it.familyMemberId == memberId.toString() }
     override fun createPurchase(req: CreatePurchaseRequest, memberId: UUID, brandId: UUID?, purchasedAt: LocalDate?): Purchase {
-        val p = Purchase(UUID.randomUUID().toString(), memberId.toString(), brandId?.toString(), req.itemName, req.category, req.sizeLabel, req.price, req.currency, (purchasedAt ?: LocalDate.now()).toString(), req.storeName, req.fitRating, req.status, now(), now())
+        val p = Purchase(UUID.randomUUID().toString(), memberId.toString(), brandId?.toString(), req.itemName, req.category, req.sizeLabel, req.price, req.currency, (purchasedAt ?: LocalDate.now()).toString(), req.storeName, req.fitRating, req.status, req.notes, now(), now())
         purchases.add(p)
         return p
+    }
+    override fun updatePurchase(id: UUID, req: UpdatePurchaseRequest, brandId: UUID?, purchasedAt: LocalDate?): Purchase? {
+        val idx = purchases.indexOfFirst { it.id == id.toString() }
+        if (idx < 0) return null
+        val updated = purchases[idx].copy(brandId = brandId?.toString(), itemName = req.itemName, category = req.category, sizeLabel = req.sizeLabel, price = req.price, currency = req.currency, purchasedAt = purchasedAt?.toString() ?: purchases[idx].purchasedAt, storeName = req.storeName, fitRating = req.fitRating, status = req.status, notes = req.notes, updatedAt = now())
+        purchases[idx] = updated
+        return updated
     }
     override fun deletePurchase(id: UUID) = purchases.removeIf { it.id == id.toString() }
 

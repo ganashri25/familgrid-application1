@@ -45,6 +45,7 @@ interface FamilyGridRepository {
     // Purchases
     fun listPurchases(memberId: UUID?): List<Purchase>
     fun createPurchase(req: CreatePurchaseRequest, memberId: UUID, brandId: UUID?, purchasedAt: java.time.LocalDate?): Purchase
+    fun updatePurchase(id: UUID, req: UpdatePurchaseRequest, brandId: UUID?, purchasedAt: java.time.LocalDate?): Purchase?
     fun deletePurchase(id: UUID): Boolean
 
     // Notes
@@ -341,9 +342,9 @@ class PostgresFamilyGridRepository : FamilyGridRepository {
 
     override fun listPurchases(memberId: UUID?): List<Purchase> = withConnection { c ->
         val sql = if (memberId != null) {
-            "SELECT id, family_member_id, brand_id, item_name, category, size_label, price, currency, purchased_at, store_name, fit_rating, status, created_at, updated_at FROM purchases WHERE family_member_id = ? ORDER BY purchased_at DESC"
+            "SELECT id, family_member_id, brand_id, item_name, category, size_label, price, currency, purchased_at, store_name, fit_rating, status, notes, created_at, updated_at FROM purchases WHERE family_member_id = ? ORDER BY purchased_at DESC"
         } else {
-            "SELECT id, family_member_id, brand_id, item_name, category, size_label, price, currency, purchased_at, store_name, fit_rating, status, created_at, updated_at FROM purchases ORDER BY purchased_at DESC"
+            "SELECT id, family_member_id, brand_id, item_name, category, size_label, price, currency, purchased_at, store_name, fit_rating, status, notes, created_at, updated_at FROM purchases ORDER BY purchased_at DESC"
         }
         c.prepareStatement(sql).use { stmt ->
             if (memberId != null) stmt.setObject(1, memberId)
@@ -363,9 +364,9 @@ class PostgresFamilyGridRepository : FamilyGridRepository {
     ): Purchase = withConnection { c ->
         c.prepareStatement(
             """
-            INSERT INTO purchases (family_member_id, brand_id, item_name, category, size_label, price, currency, purchased_at, store_name, fit_rating, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, COALESCE(?, CURRENT_DATE), ?, ?, ?)
-            RETURNING id, family_member_id, brand_id, item_name, category, size_label, price, currency, purchased_at, store_name, fit_rating, status, created_at, updated_at
+            INSERT INTO purchases (family_member_id, brand_id, item_name, category, size_label, price, currency, purchased_at, store_name, fit_rating, status, notes)
+            VALUES (?, ?, ?, ?, ?, ?, ?, COALESCE(?, CURRENT_DATE), ?, ?, ?, ?)
+            RETURNING id, family_member_id, brand_id, item_name, category, size_label, price, currency, purchased_at, store_name, fit_rating, status, notes, created_at, updated_at
             """.trimIndent()
         ).use { stmt ->
             stmt.setObject(1, memberId)
@@ -379,9 +380,43 @@ class PostgresFamilyGridRepository : FamilyGridRepository {
             stmt.setNullableString(9, req.storeName)
             if (req.fitRating == null) stmt.setNull(10, Types.SMALLINT) else stmt.setShort(10, req.fitRating.toShort())
             stmt.setString(11, req.status)
+            stmt.setNullableString(12, req.notes)
             stmt.executeQuery().use { rs ->
                 rs.next()
                 rs.toPurchase()
+            }
+        }
+    }
+
+    override fun updatePurchase(
+        id: UUID,
+        req: UpdatePurchaseRequest,
+        brandId: UUID?,
+        purchasedAt: java.time.LocalDate?
+    ): Purchase? = withConnection { c ->
+        c.prepareStatement(
+            """
+            UPDATE purchases
+            SET brand_id = ?, item_name = ?, category = ?, size_label = ?, price = ?, currency = ?,
+                purchased_at = COALESCE(?, purchased_at), store_name = ?, fit_rating = ?, status = ?, notes = ?
+            WHERE id = ?
+            RETURNING id, family_member_id, brand_id, item_name, category, size_label, price, currency, purchased_at, store_name, fit_rating, status, notes, created_at, updated_at
+            """.trimIndent()
+        ).use { stmt ->
+            if (brandId == null) stmt.setNull(1, Types.OTHER) else stmt.setObject(1, brandId)
+            stmt.setString(2, req.itemName)
+            stmt.setString(3, req.category)
+            stmt.setNullableString(4, req.sizeLabel)
+            if (req.price == null) stmt.setNull(5, Types.NUMERIC) else stmt.setBigDecimal(5, BigDecimal.valueOf(req.price))
+            stmt.setString(6, req.currency)
+            if (purchasedAt == null) stmt.setNull(7, Types.DATE) else stmt.setDate(7, Date.valueOf(purchasedAt))
+            stmt.setNullableString(8, req.storeName)
+            if (req.fitRating == null) stmt.setNull(9, Types.SMALLINT) else stmt.setShort(9, req.fitRating.toShort())
+            stmt.setString(10, req.status)
+            stmt.setNullableString(11, req.notes)
+            stmt.setObject(12, id)
+            stmt.executeQuery().use { rs ->
+                if (rs.next()) rs.toPurchase() else null
             }
         }
     }
@@ -519,6 +554,7 @@ class PostgresFamilyGridRepository : FamilyGridRepository {
             storeName = getString("store_name"),
             fitRating = rating,
             status = getString("status"),
+            notes = getString("notes"),
             createdAt = getTimestamp("created_at").toInstant().toString(),
             updatedAt = getTimestamp("updated_at").toInstant().toString()
         )

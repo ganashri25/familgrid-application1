@@ -113,6 +113,11 @@ class FamilyGridController(private val service: FamilyGridService) {
         call.respond(HttpStatusCode.Created, service.createPurchase(req))
     }
 
+    suspend fun updatePurchase(call: ApplicationCall) {
+        val req = call.receive<UpdatePurchaseRequest>()
+        call.respond(service.updatePurchase(call.parameters["id"], req))
+    }
+
     suspend fun deletePurchase(call: ApplicationCall) {
         call.respond(service.deletePurchase(call.parameters["id"]))
     }

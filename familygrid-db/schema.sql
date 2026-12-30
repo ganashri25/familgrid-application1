@@ -104,9 +104,13 @@ CREATE TABLE IF NOT EXISTS purchases (
     fit_rating SMALLINT CHECK (fit_rating IS NULL OR fit_rating BETWEEN 1 AND 5),
     status VARCHAR(20) NOT NULL DEFAULT 'kept'
         CHECK (status IN ('ordered', 'kept', 'returned', 'exchanged', 'gifted')),
+    notes TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Safe upgrade for existing databases missing purchases.notes
+ALTER TABLE purchases ADD COLUMN IF NOT EXISTS notes TEXT;
 
 -- 7. Notes (fit reminders, preferences, linked to user & optional entities)
 CREATE TABLE IF NOT EXISTS notes (

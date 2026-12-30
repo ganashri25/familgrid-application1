@@ -196,6 +196,7 @@ data class Purchase(
     val storeName: String? = null,
     val fitRating: Int? = null,
     val status: String = "kept",
+    val notes: String? = null,
     val createdAt: String,
     val updatedAt: String
 )
@@ -212,7 +213,23 @@ data class CreatePurchaseRequest(
     val purchasedAt: String? = null,
     val storeName: String? = null,
     val fitRating: Int? = null,
-    val status: String = "kept"
+    val status: String = "kept",
+    val notes: String? = null
+)
+
+@Serializable
+data class UpdatePurchaseRequest(
+    val brandId: String? = null,
+    val itemName: String,
+    val category: String,
+    val sizeLabel: String? = null,
+    val price: Double? = null,
+    val currency: String = "USD",
+    val purchasedAt: String? = null,
+    val storeName: String? = null,
+    val fitRating: Int? = null,
+    val status: String = "kept",
+    val notes: String? = null
 )
 
 // 7. Notes

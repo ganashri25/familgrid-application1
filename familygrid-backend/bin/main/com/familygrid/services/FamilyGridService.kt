@@ -220,9 +220,29 @@ class FamilyGridService(private val repo: FamilyGridRepository) {
             currency = Validators.requireCurrency(req.currency),
             storeName = req.storeName?.trim()?.ifBlank { null },
             fitRating = Validators.optionalFitRating(req.fitRating),
-            status = Validators.requireOneOf(req.status, Validators.purchaseStatuses, "status")
+            status = Validators.requireOneOf(req.status, Validators.purchaseStatuses, "status"),
+            notes = req.notes?.trim()?.ifBlank { null }
         )
         return repo.createPurchase(clean, memberId, brandId, purchasedAt)
+    }
+
+    fun updatePurchase(rawId: String?, req: UpdatePurchaseRequest): Purchase {
+        val id = Validators.requireUuid(rawId, "id")
+        val brandId = Validators.optionalUuid(req.brandId, "brandId")
+        val purchasedAt = Validators.optionalDate(req.purchasedAt, "purchasedAt")
+        val clean = req.copy(
+            itemName = Validators.requireNonBlank(req.itemName, "itemName", 1, 160),
+            category = Validators.requireOneOf(req.category, Validators.purchaseCategories, "category"),
+            sizeLabel = req.sizeLabel?.trim()?.ifBlank { null },
+            price = Validators.optionalNonNegative(req.price, "price"),
+            currency = Validators.requireCurrency(req.currency),
+            storeName = req.storeName?.trim()?.ifBlank { null },
+            fitRating = Validators.optionalFitRating(req.fitRating),
+            status = Validators.requireOneOf(req.status, Validators.purchaseStatuses, "status"),
+            notes = req.notes?.trim()?.ifBlank { null }
+        )
+        return repo.updatePurchase(id, clean, brandId, purchasedAt)
+            ?: throw NotFoundException("Purchase not found.")
     }
 
     fun deletePurchase(rawId: String?): DeleteResponse {

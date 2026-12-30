@@ -66,6 +66,7 @@ export interface Purchase {
   storeName?: string | null;
   fitRating?: number | null;
   status: string;
+  notes?: string | null;
 }
 
 export interface NoteItem {

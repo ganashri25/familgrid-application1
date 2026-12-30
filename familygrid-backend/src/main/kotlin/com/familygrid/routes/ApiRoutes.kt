@@ -44,6 +44,7 @@ fun Route.apiRoutes(controller: FamilyGridController) {
         route("/purchases") {
             get { controller.listPurchases(call) }
             post { controller.createPurchase(call) }
+            put("/{id}") { controller.updatePurchase(call) }
             delete("/{id}") { controller.deletePurchase(call) }
         }
 

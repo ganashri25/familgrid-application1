@@ -317,6 +317,79 @@ class ApiService {
         .toList();
   }
 
+  Future<Purchase> createPurchase({
+    required String familyMemberId,
+    String? brandId,
+    required String itemName,
+    required String category,
+    String? sizeLabel,
+    double? price,
+    String currency = 'USD',
+    String? purchasedAt,
+    String? storeName,
+    String status = 'kept',
+    String? notes,
+  }) async {
+    final res = await http.post(
+      Uri.parse('$baseUrl/api/purchases'),
+      headers: _headers(),
+      body: jsonEncode({
+        'familyMemberId': familyMemberId,
+        'brandId': brandId,
+        'itemName': itemName,
+        'category': category,
+        'sizeLabel': sizeLabel,
+        'price': price,
+        'currency': currency,
+        'purchasedAt': purchasedAt,
+        'storeName': storeName,
+        'status': status,
+        'notes': notes,
+      }),
+    );
+    return Purchase.fromJson(_decodeOrThrow(res) as Map<String, dynamic>);
+  }
+
+  Future<Purchase> updatePurchase({
+    required String id,
+    String? brandId,
+    required String itemName,
+    required String category,
+    String? sizeLabel,
+    double? price,
+    String currency = 'USD',
+    String? purchasedAt,
+    String? storeName,
+    String status = 'kept',
+    String? notes,
+  }) async {
+    final res = await http.put(
+      Uri.parse('$baseUrl/api/purchases/$id'),
+      headers: _headers(),
+      body: jsonEncode({
+        'brandId': brandId,
+        'itemName': itemName,
+        'category': category,
+        'sizeLabel': sizeLabel,
+        'price': price,
+        'currency': currency,
+        'purchasedAt': purchasedAt,
+        'storeName': storeName,
+        'status': status,
+        'notes': notes,
+      }),
+    );
+    return Purchase.fromJson(_decodeOrThrow(res) as Map<String, dynamic>);
+  }
+
+  Future<void> deletePurchase(String id) async {
+    final res = await http.delete(
+      Uri.parse('$baseUrl/api/purchases/$id'),
+      headers: _headers(),
+    );
+    _decodeOrThrow(res);
+  }
+
   // Notes
   Future<List<NoteItem>> getNotes({String? memberId}) async {
     final uri = memberId == null

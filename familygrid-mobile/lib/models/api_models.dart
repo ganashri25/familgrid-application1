@@ -176,6 +176,7 @@ class Purchase {
   final String? storeName;
   final int? fitRating;
   final String status;
+  final String? notes;
 
   Purchase({
     required this.id,
@@ -190,6 +191,7 @@ class Purchase {
     this.storeName,
     this.fitRating,
     required this.status,
+    this.notes,
   });
 
   factory Purchase.fromJson(Map<String, dynamic> json) => Purchase(
@@ -205,6 +207,7 @@ class Purchase {
         storeName: json['storeName']?.toString(),
         fitRating: (json['fitRating'] as num?)?.toInt(),
         status: json['status']?.toString() ?? 'kept',
+        notes: json['notes']?.toString(),
       );
 }
 

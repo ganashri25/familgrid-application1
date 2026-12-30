@@ -97,6 +97,7 @@ private class StubFamilyGridRepository : FamilyGridRepository {
     override fun deleteSize(id: UUID) = false
     override fun listPurchases(memberId: UUID?) = emptyList<com.familygrid.models.Purchase>()
     override fun createPurchase(req: com.familygrid.models.CreatePurchaseRequest, memberId: UUID, brandId: UUID?, purchasedAt: LocalDate?) = error("unused")
+    override fun updatePurchase(id: UUID, req: com.familygrid.models.UpdatePurchaseRequest, brandId: UUID?, purchasedAt: LocalDate?): com.familygrid.models.Purchase? = null
     override fun deletePurchase(id: UUID) = false
     override fun listNotes(memberId: UUID?) = emptyList<com.familygrid.models.NoteItem>()
     override fun createNote(req: com.familygrid.models.CreateNoteRequest, userId: UUID, memberId: UUID?, brandId: UUID?, purchaseId: UUID?) = error("unused")
