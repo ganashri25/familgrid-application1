@@ -11,6 +11,34 @@ import { colors, radii, spacing } from '../theme/palette';
 
 type AuthMode = 'login' | 'signup' | 'forgot' | 'reset';
 
+const EyeIcon: React.FC<{ open: boolean }> = ({ open }) => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={colors.teal}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    {open ? (
+      <>
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+        <circle cx="12" cy="12" r="3" />
+      </>
+    ) : (
+      <>
+        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+        <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+        <line x1="1" y1="1" x2="23" y2="23" />
+      </>
+    )}
+  </svg>
+);
+
 interface AuthScreenProps {
   apiBaseUrl: string;
   initialMode?: AuthMode;
@@ -47,6 +75,18 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const handleSubmit = async () => {
     setError(null);
     setSuccess(null);
+
+    if (mode === 'login') {
+      const emailOk = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email.trim());
+      if (!emailOk) {
+        setError('Please enter a valid email address.');
+        return;
+      }
+      if (!password) {
+        setError('Please enter your password.');
+        return;
+      }
+    }
 
     if (mode === 'signup') {
       if (fullName.trim().length < 2) {
@@ -202,13 +242,22 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 onChangeText={setPassword}
               />
               <Pressable
+                accessibilityRole="button"
                 accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
                 onPress={() => setShowPassword((prev) => !prev)}
                 style={styles.eyeButton}
               >
-                <Text style={styles.eyeText}>{showPassword ? 'Hide' : 'Show'}</Text>
+                <EyeIcon open={showPassword} />
               </Pressable>
             </View>
+            {mode === 'login' && (
+              <Pressable
+                onPress={() => switchMode('forgot')}
+                style={styles.forgotLinkWrap}
+              >
+                <Text style={styles.forgotLinkText}>Forgot Password?</Text>
+              </Pressable>
+            )}
           </>
         )}
 
@@ -225,11 +274,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 onChangeText={setConfirmPassword}
               />
               <Pressable
+                accessibilityRole="button"
                 accessibilityLabel={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                 onPress={() => setShowConfirmPassword((prev) => !prev)}
                 style={styles.eyeButton}
               >
-                <Text style={styles.eyeText}>{showConfirmPassword ? 'Hide' : 'Show'}</Text>
+                <EyeIcon open={showConfirmPassword} />
               </Pressable>
             </View>
           </>
@@ -257,11 +307,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 onChangeText={setNewPassword}
               />
               <Pressable
+                accessibilityRole="button"
                 accessibilityLabel={showNewPassword ? 'Hide new password' : 'Show new password'}
                 onPress={() => setShowNewPassword((prev) => !prev)}
                 style={styles.eyeButton}
               >
-                <Text style={styles.eyeText}>{showNewPassword ? 'Hide' : 'Show'}</Text>
+                <EyeIcon open={showNewPassword} />
               </Pressable>
             </View>
           </>
@@ -277,7 +328,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           ) : (
             <Text style={styles.submitText}>
               {mode === 'login'
-                ? 'Sign In'
+                ? 'Login'
                 : mode === 'signup'
                   ? 'Create Account'
                   : mode === 'forgot'
@@ -286,6 +337,15 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             </Text>
           )}
         </Pressable>
+
+        {mode === 'login' && (
+          <View style={styles.bottomSwitchRow}>
+            <Text style={styles.bottomSwitchHint}>Don’t have an account?</Text>
+            <Pressable onPress={() => switchMode('signup')}>
+              <Text style={styles.bottomSwitchLink}>Sign Up</Text>
+            </Pressable>
+          </View>
+        )}
 
         <Text style={styles.apiNote}>Connected backend: {apiBaseUrl}</Text>
         {onBackToWelcome && (
@@ -391,10 +451,33 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: 6,
     borderRadius: radii.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  eyeText: {
+  forgotLinkWrap: {
+    alignSelf: 'flex-end',
+    marginTop: 4,
+  },
+  forgotLinkText: {
     color: colors.teal,
-    fontSize: 12,
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  bottomSwitchRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: spacing.sm,
+  },
+  bottomSwitchHint: {
+    color: colors.textSecondary,
+    fontSize: 13,
+    fontWeight: '400',
+  },
+  bottomSwitchLink: {
+    color: colors.teal,
+    fontSize: 13,
     fontWeight: '600',
   },
   submitButton: {

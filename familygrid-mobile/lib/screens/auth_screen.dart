@@ -69,6 +69,18 @@ class _AuthScreenState extends State<AuthScreen> {
       _success = null;
     });
 
+    if (_mode == _AuthMode.login) {
+      final emailRegex = RegExp(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$');
+      if (!emailRegex.hasMatch(_emailCtrl.text.trim())) {
+        setState(() => _error = 'Please enter a valid email address.');
+        return;
+      }
+      if (_passwordCtrl.text.isEmpty) {
+        setState(() => _error = 'Please enter your password.');
+        return;
+      }
+    }
+
     if (_mode == _AuthMode.signup) {
       if (_nameCtrl.text.trim().length < 2) {
         setState(() => _error = 'Full name must be at least 2 characters.');
@@ -232,7 +244,19 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                       const SizedBox(height: 14),
                     ] else if (_mode == _AuthMode.login) ...[
-                      const SizedBox(height: 4),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () => _setMode(_AuthMode.forgot),
+                          child: const Text(
+                            'Forgot Password?',
+                            style: TextStyle(
+                              color: AppTheme.teal,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ),
                     ],
                     if (_mode == _AuthMode.reset) ...[
                       TextField(
@@ -270,7 +294,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             )
                           : Text(
                               _mode == _AuthMode.login
-                                  ? 'Sign In'
+                                  ? 'Login'
                                   : _mode == _AuthMode.signup
                                       ? 'Create Account'
                                       : _mode == _AuthMode.forgot
@@ -278,6 +302,31 @@ class _AuthScreenState extends State<AuthScreen> {
                                           : 'Reset Password',
                             ),
                     ),
+                    if (_mode == _AuthMode.login) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text(
+                            "Don't have an account?",
+                            style: TextStyle(
+                              color: AppTheme.textSecondary,
+                              fontSize: 13,
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => _setMode(_AuthMode.signup),
+                            child: const Text(
+                              'Sign Up',
+                              style: TextStyle(
+                                color: AppTheme.teal,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                     if (widget.onBackToWelcome != null) ...[
                       const SizedBox(height: 8),
                       TextButton(
