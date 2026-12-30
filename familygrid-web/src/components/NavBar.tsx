@@ -10,14 +10,21 @@ interface NavBarProps {
   onLogout?: () => void;
 }
 
-const TABS: { key: TabKey; label: string; icon: string }[] = [
-  { key: 'home', label: 'Home', icon: '⌂' },
-  { key: 'members', label: 'Members', icon: '☺' },
-  { key: 'events', label: 'Events', icon: '◷' },
-  { key: 'settings', label: 'Settings', icon: '⚙' },
+const TABS: { key: TabKey; label: string }[] = [
+  { key: 'home', label: 'Home' },
+  { key: 'members', label: 'Members' },
+  { key: 'brands', label: 'Brands' },
+  { key: 'sizes', label: 'Sizes' },
+  { key: 'purchases', label: 'Purchases' },
+  { key: 'notes', label: 'Notes' },
+  { key: 'settings', label: 'Settings' },
 ];
 
-export const NavBar: React.FC<NavBarProps> = ({ activeTab, onSelect, userEmail, onLogout }) => {
+export const NavBar: React.FC<NavBarProps> = ({
+  activeTab,
+  onSelect,
+  onLogout,
+}) => {
   return (
     <View style={styles.container}>
       <View style={styles.brandWrap}>
@@ -39,20 +46,16 @@ export const NavBar: React.FC<NavBarProps> = ({ activeTab, onSelect, userEmail, 
               onPress={() => onSelect(tab.key)}
               style={[styles.tabButton, isActive && styles.tabButtonActive]}
             >
-              <Text style={[styles.tabIcon, isActive && styles.tabTextActive]}>
-                {tab.icon}
-              </Text>
               <Text style={[styles.tabText, isActive && styles.tabTextActive]}>
                 {tab.label}
               </Text>
             </Pressable>
           );
         })}
+
         {onLogout && (
           <Pressable onPress={onLogout} style={styles.logoutButton}>
-            <Text style={styles.logoutText}>
-              {userEmail ? `Logout` : 'Sign Out'}
-            </Text>
+            <Text style={styles.logoutText}>Logout</Text>
           </Pressable>
         )}
       </View>
@@ -88,7 +91,7 @@ const styles = StyleSheet.create({
   },
   logoLetter: {
     color: colors.navy,
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '600',
   },
   brand: {
@@ -100,19 +103,17 @@ const styles = StyleSheet.create({
   tagline: {
     color: colors.mint,
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   tabs: {
     flexDirection: 'row',
     gap: spacing.sm,
     flexWrap: 'wrap',
+    alignItems: 'center',
   },
   tabButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: 9,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     borderRadius: radii.pill,
     backgroundColor: 'rgba(255, 248, 237, 0.12)',
     borderWidth: 1,
@@ -122,28 +123,24 @@ const styles = StyleSheet.create({
     backgroundColor: colors.mint,
     borderColor: colors.mint,
   },
-  tabIcon: {
-    color: colors.cream,
-    fontSize: 14,
-    fontWeight: '500',
-  },
   tabText: {
     color: colors.cream,
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '500',
   },
   tabTextActive: {
     color: colors.navy,
+    fontWeight: '600',
   },
   logoutButton: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: 9,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     borderRadius: radii.pill,
     backgroundColor: colors.coral,
   },
   logoutText: {
     color: colors.navy,
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '600',
   },
 });

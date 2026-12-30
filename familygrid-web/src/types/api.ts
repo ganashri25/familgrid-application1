@@ -2,14 +2,18 @@ export interface HealthResponse {
   status: string;
   service: string;
   database: 'connected' | 'disconnected' | string;
+  sslMode?: string;
   message: string;
   timestamp: string;
 }
 
 export interface FamilyMember {
-  id: number;
+  id: string;
+  userId: string;
   fullName: string;
-  role: string;
+  relationship: string;
+  gender?: string | null;
+  birthDate?: string | null;
   email?: string | null;
 }
 
@@ -18,17 +22,55 @@ export interface MembersResponse {
   members: FamilyMember[];
 }
 
-export interface FamilyEvent {
-  id: number;
-  title: string;
-  eventDate: string;
-  location?: string | null;
+export interface Brand {
+  id: string;
+  name: string;
+  category: string;
+  countryCode?: string | null;
+  websiteUrl?: string | null;
+}
+
+export interface SavedSize {
+  id: string;
+  familyMemberId: string;
+  brandId: string;
+  category: string;
+  sizeLabel: string;
+  fitPreference: string;
+  confidence: string;
   notes?: string | null;
 }
 
-export interface EventsResponse {
-  source: 'postgres' | 'fallback' | string;
-  events: FamilyEvent[];
+export interface Purchase {
+  id: string;
+  familyMemberId: string;
+  brandId?: string | null;
+  itemName: string;
+  category: string;
+  sizeLabel?: string | null;
+  price?: number | null;
+  currency: string;
+  purchasedAt: string;
+  storeName?: string | null;
+  fitRating?: number | null;
+  status: string;
 }
 
-export type TabKey = 'home' | 'members' | 'events' | 'settings';
+export interface NoteItem {
+  id: string;
+  userId: string;
+  familyMemberId?: string | null;
+  brandId?: string | null;
+  purchaseId?: string | null;
+  title?: string | null;
+  content: string;
+}
+
+export type TabKey =
+  | 'home'
+  | 'members'
+  | 'brands'
+  | 'sizes'
+  | 'purchases'
+  | 'notes'
+  | 'settings';

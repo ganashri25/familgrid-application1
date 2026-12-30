@@ -1,42 +1,121 @@
-import { EventsResponse, FamilyMember, HealthResponse, MembersResponse } from '../types/api';
+import {
+  Brand,
+  FamilyMember,
+  HealthResponse,
+  MembersResponse,
+  NoteItem,
+  Purchase,
+  SavedSize,
+} from '../types/api';
 
 export const DEFAULT_API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
 
-async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options?.headers ?? {}),
-    },
-    ...options,
-  });
+async function fetchJson<T>(
+  url: string,
+  options?: RequestInit,
+  token?: string | null
+): Promise<T> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...((options?.headers as Record<string, string>) ?? {}),
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const response = await fetch(url, { ...options, headers });
+  const text = await response.text();
+  let data: Record<string, unknown> | null = null;
+  try {
+    data = text ? (JSON.parse(text) as Record<string, unknown>) : null;
+  } catch {
+    data = null;
+  }
 
   if (!response.ok) {
-    const text = await response.text();
-    throw new Error(text || `HTTP ${response.status}`);
+    const errMsg =
+      (data && typeof data.error === 'string' && data.error) ||
+      text ||
+      `HTTP ${response.status}`;
+    throw new Error(errMsg);
   }
-  return (await response.json()) as T;
+  return data as T;
 }
 
-export function getHealth(baseUrl: string): Promise<HealthResponse> {
-  return fetchJson<HealthResponse>(`${baseUrl}/api/health`);
-}
+export const getHealth = (baseUrl: string, token?: string | null) =>
+  fetchJson<HealthResponse>(`${baseUrl}/api/health`, undefined, token);
 
-export function getMembers(baseUrl: string): Promise<MembersResponse> {
-  return fetchJson<MembersResponse>(`${baseUrl}/api/members`);
-}
+// Members
+export const getMembers = (baseUrl: string, token?: string | null) =>
+  fetchJson<MembersResponse>(`${baseUrl}/api/members`, undefined, token);
 
-export function createMember(
+export const createMember = (
   baseUrl: string,
-  payload: { fullName: string; role: string; email?: string }
-): Promise<FamilyMember> {
-  return fetchJson<FamilyMember>(`${baseUrl}/api/members`, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
-}
+  payload: { userId: string; fullName: string; relationship: string; email?: string },
+  token?: string | null
+) =>
+  fetchJson<FamilyMember>(
+    `${baseUrl}/api/members`,
+    { method: 'POST', body: JSON.stringify(payload) },
+    token
+  );
 
-export function getEvents(baseUrl: string): Promise<EventsResponse> {
-  return fetchJson<EventsResponse>(`${baseUrl}/api/events`);
-}
+export const deleteMember = (baseUrl: string, id: string, token?: string | null) =>
+  fetchJson<{ deleted: boolean; id: string }>(
+    `${baseUrl}/api/members/${id}`,
+    { method: 'DELETE' },
+    token
+  );
+
+// Brands
+export const getBrands = (baseUrl: string, token?: string | null) =>
+  fetchJson<Brand[]>(`${baseUrl}/api/brands`, undefined, token);
+
+export const createBrand = (
+  baseUrl: string,
+  payload: { name: string; category: string; countryCode?: string },
+  token?: string | null
+) =>
+  fetchJson<Brand>(
+    `${baseUrl}/api/brands`,
+    { method: 'POST', body: JSON.stringify(payload) },
+    token
+  );
+
+export const deleteBrand = (baseUrl: string, id: string, token?: string | null) =>
+  fetchJson<{ deleted: boolean; id: string }>(
+    `${baseUrl}/api/brands/${id}`,
+    { method: 'DELETE' },
+    token
+  );
+
+// Sizes
+export const getSizes = (baseUrl: string, token?: string | null) =>
+  fetchJson<SavedSize[]>(`${baseUrl}/api/sizes`, undefined, token);
+
+// Purchases
+export const getPurchases = (baseUrl: string, token?: string | null) =>
+  fetchJson<Purchase[]>(`${baseUrl}/api/purchases`, undefined, token);
+
+// Notes
+export const getNotes = (baseUrl: string, token?: string | null) =>
+  fetchJson<NoteItem[]>(`${baseUrl}/api/notes`, undefined, token);
+
+export const createNote = (
+  baseUrl: string,
+  payload: { userId: string; title?: string; content: string },
+  token?: string | null
+) =>
+  fetchJson<NoteItem>(
+    `${baseUrl}/api/notes`,
+    { method: 'POST', body: JSON.stringify(payload) },
+    token
+  );
+
+export const deleteNote = (baseUrl: string, id: string, token?: string | null) =>
+  fetchJson<{ deleted: boolean; id: string }>(
+    `${baseUrl}/api/notes/${id}`,
+    { method: 'DELETE' },
+    token
+  );

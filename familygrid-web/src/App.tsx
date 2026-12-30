@@ -4,7 +4,10 @@ import { NavBar } from './components/NavBar';
 import { AuthScreen } from './screens/AuthScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { MembersScreen } from './screens/MembersScreen';
-import { EventsScreen } from './screens/EventsScreen';
+import { BrandsScreen } from './screens/BrandsScreen';
+import { SizesScreen } from './screens/SizesScreen';
+import { PurchasesScreen } from './screens/PurchasesScreen';
+import { NotesScreen } from './screens/NotesScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { DEFAULT_API_BASE_URL } from './services/api';
 import { AuthResponse, getMe, logout, UserSummary } from './services/authApi';
@@ -39,14 +42,13 @@ export default function App() {
         if (active) setUser(me);
       })
       .catch(() => {
-        // Never keep an unverified/invalid token as authenticated
         if (active) {
           setToken(null);
           setUser(null);
           try {
             window.localStorage.removeItem(TOKEN_STORAGE_KEY);
           } catch {
-            // ignore storage errors
+            // ignore
           }
         }
       })
@@ -64,7 +66,7 @@ export default function App() {
     try {
       window.localStorage.setItem(TOKEN_STORAGE_KEY, auth.token);
     } catch {
-      // ignore storage errors
+      // ignore
     }
   };
 
@@ -73,7 +75,7 @@ export default function App() {
       try {
         await logout(apiBaseUrl, token);
       } catch {
-        // Even if backend is unreachable, clear local session immediately
+        // Clear local session even if backend is unreachable
       }
     }
     setToken(null);
@@ -82,7 +84,7 @@ export default function App() {
     try {
       window.localStorage.removeItem(TOKEN_STORAGE_KEY);
     } catch {
-      // ignore storage errors
+      // ignore
     }
   };
 
@@ -114,8 +116,21 @@ export default function App() {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.inner}>
           {activeTab === 'home' && <HomeScreen apiBaseUrl={apiBaseUrl} />}
-          {activeTab === 'members' && <MembersScreen apiBaseUrl={apiBaseUrl} />}
-          {activeTab === 'events' && <EventsScreen apiBaseUrl={apiBaseUrl} />}
+          {activeTab === 'members' && (
+            <MembersScreen apiBaseUrl={apiBaseUrl} token={token} userId={user.id} />
+          )}
+          {activeTab === 'brands' && (
+            <BrandsScreen apiBaseUrl={apiBaseUrl} token={token} />
+          )}
+          {activeTab === 'sizes' && (
+            <SizesScreen apiBaseUrl={apiBaseUrl} token={token} />
+          )}
+          {activeTab === 'purchases' && (
+            <PurchasesScreen apiBaseUrl={apiBaseUrl} token={token} />
+          )}
+          {activeTab === 'notes' && (
+            <NotesScreen apiBaseUrl={apiBaseUrl} token={token} userId={user.id} />
+          )}
           {activeTab === 'settings' && (
             <SettingsScreen
               apiBaseUrl={apiBaseUrl}
@@ -147,6 +162,6 @@ const styles = StyleSheet.create({
   },
   inner: {
     width: '100%',
-    maxWidth: 860,
+    maxWidth: 1120,
   },
 });
