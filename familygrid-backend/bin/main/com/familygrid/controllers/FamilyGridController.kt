@@ -89,6 +89,11 @@ class FamilyGridController(private val service: FamilyGridService) {
         call.respond(HttpStatusCode.Created, service.createSize(req))
     }
 
+    suspend fun updateSize(call: ApplicationCall) {
+        val req = call.receive<UpdateSizeRequest>()
+        call.respond(service.updateSize(call.parameters["id"], req))
+    }
+
     suspend fun deleteSize(call: ApplicationCall) {
         call.respond(service.deleteSize(call.parameters["id"]))
     }

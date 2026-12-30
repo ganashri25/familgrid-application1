@@ -217,6 +217,63 @@ class ApiService {
         .toList();
   }
 
+  Future<SavedSize> createSize({
+    required String familyMemberId,
+    required String brandId,
+    required String category,
+    required String sizeLabel,
+    String fitPreference = 'regular',
+    String confidence = 'verified',
+    String? notes,
+  }) async {
+    final res = await http.post(
+      Uri.parse('$baseUrl/api/sizes'),
+      headers: _headers(),
+      body: jsonEncode({
+        'familyMemberId': familyMemberId,
+        'brandId': brandId,
+        'category': category,
+        'sizeLabel': sizeLabel,
+        'fitPreference': fitPreference,
+        'confidence': confidence,
+        'notes': notes,
+      }),
+    );
+    return SavedSize.fromJson(_decodeOrThrow(res) as Map<String, dynamic>);
+  }
+
+  Future<SavedSize> updateSize({
+    required String id,
+    required String brandId,
+    required String category,
+    required String sizeLabel,
+    String fitPreference = 'regular',
+    String confidence = 'verified',
+    String? notes,
+  }) async {
+    final res = await http.put(
+      Uri.parse('$baseUrl/api/sizes/$id'),
+      headers: _headers(),
+      body: jsonEncode({
+        'brandId': brandId,
+        'category': category,
+        'sizeLabel': sizeLabel,
+        'fitPreference': fitPreference,
+        'confidence': confidence,
+        'notes': notes,
+      }),
+    );
+    return SavedSize.fromJson(_decodeOrThrow(res) as Map<String, dynamic>);
+  }
+
+  Future<void> deleteSize(String id) async {
+    final res = await http.delete(
+      Uri.parse('$baseUrl/api/sizes/$id'),
+      headers: _headers(),
+    );
+    _decodeOrThrow(res);
+  }
+
   // Purchases
   Future<List<Purchase>> getPurchases({String? memberId}) async {
     final uri = memberId == null

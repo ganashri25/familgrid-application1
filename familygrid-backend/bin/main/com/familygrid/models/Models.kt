@@ -163,6 +163,16 @@ data class CreateSizeRequest(
     val notes: String? = null
 )
 
+@Serializable
+data class UpdateSizeRequest(
+    val brandId: String,
+    val category: String,
+    val sizeLabel: String,
+    val fitPreference: String = "regular",
+    val confidence: String = "verified",
+    val notes: String? = null
+)
+
 // 6. Purchases
 @Serializable
 data class Purchase(

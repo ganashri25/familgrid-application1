@@ -36,6 +36,7 @@ fun Route.apiRoutes(controller: FamilyGridController) {
         route("/sizes") {
             get { controller.listSizes(call) }
             post { controller.createSize(call) }
+            put("/{id}") { controller.updateSize(call) }
             delete("/{id}") { controller.deleteSize(call) }
         }
 

@@ -38,6 +38,7 @@ interface FamilyGridRepository {
     // Sizes
     fun listSizes(memberId: UUID?): List<SavedSize>
     fun createSize(req: CreateSizeRequest, memberId: UUID, brandId: UUID): SavedSize
+    fun updateSize(id: UUID, req: UpdateSizeRequest, brandId: UUID): SavedSize?
     fun deleteSize(id: UUID): Boolean
 
     // Purchases
@@ -294,6 +295,28 @@ class PostgresFamilyGridRepository : FamilyGridRepository {
     }
 
     override fun deleteSize(id: UUID): Boolean = deleteById("sizes", id)
+
+    override fun updateSize(id: UUID, req: UpdateSizeRequest, brandId: UUID): SavedSize? = withConnection { c ->
+        c.prepareStatement(
+            """
+            UPDATE sizes
+            SET brand_id = ?, category = ?, size_label = ?, fit_preference = ?, confidence = ?, notes = ?
+            WHERE id = ?
+            RETURNING id, family_member_id, brand_id, category, size_label, fit_preference, confidence, notes, created_at, updated_at
+            """.trimIndent()
+        ).use { stmt ->
+            stmt.setObject(1, brandId)
+            stmt.setString(2, req.category)
+            stmt.setString(3, req.sizeLabel)
+            stmt.setString(4, req.fitPreference)
+            stmt.setString(5, req.confidence)
+            stmt.setNullableString(6, req.notes)
+            stmt.setObject(7, id)
+            stmt.executeQuery().use { rs ->
+                if (rs.next()) rs.toSavedSize() else null
+            }
+        }
+    }
 
     override fun listPurchases(memberId: UUID?): List<Purchase> = withConnection { c ->
         val sql = if (memberId != null) {

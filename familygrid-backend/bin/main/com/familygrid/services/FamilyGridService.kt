@@ -174,6 +174,19 @@ class FamilyGridService(private val repo: FamilyGridRepository) {
         return repo.createSize(clean, memberId, brandId)
     }
 
+    fun updateSize(rawId: String?, req: UpdateSizeRequest): SavedSize {
+        val id = Validators.requireUuid(rawId, "id")
+        val brandId = Validators.requireUuid(req.brandId, "brandId")
+        val clean = req.copy(
+            category = Validators.requireOneOf(req.category, Validators.sizeCategories, "category"),
+            sizeLabel = Validators.requireNonBlank(req.sizeLabel, "sizeLabel", 1, 40),
+            fitPreference = Validators.requireOneOf(req.fitPreference, Validators.fitPreferences, "fitPreference"),
+            confidence = Validators.requireOneOf(req.confidence, Validators.confidences, "confidence"),
+            notes = req.notes?.trim()?.ifBlank { null }
+        )
+        return repo.updateSize(id, clean, brandId) ?: throw NotFoundException("Size record not found.")
+    }
+
     fun deleteSize(rawId: String?): DeleteResponse {
         val id = Validators.requireUuid(rawId, "id")
         if (!repo.deleteSize(id)) throw NotFoundException("Size record not found.")

@@ -183,6 +183,51 @@ export const deleteBrand = (baseUrl: string, id: string, token?: string | null) 
 export const getSizes = (baseUrl: string, token?: string | null) =>
   fetchJson<SavedSize[]>(`${baseUrl}/api/sizes`, undefined, token);
 
+export const createSize = (
+  baseUrl: string,
+  payload: {
+    familyMemberId: string;
+    brandId: string;
+    category: string;
+    sizeLabel: string;
+    fitPreference: string;
+    confidence: string;
+    notes?: string;
+  },
+  token?: string | null
+) =>
+  fetchJson<SavedSize>(
+    `${baseUrl}/api/sizes`,
+    { method: 'POST', body: JSON.stringify(payload) },
+    token
+  );
+
+export const updateSize = (
+  baseUrl: string,
+  id: string,
+  payload: {
+    brandId: string;
+    category: string;
+    sizeLabel: string;
+    fitPreference: string;
+    confidence: string;
+    notes?: string;
+  },
+  token?: string | null
+) =>
+  fetchJson<SavedSize>(
+    `${baseUrl}/api/sizes/${id}`,
+    { method: 'PUT', body: JSON.stringify(payload) },
+    token
+  );
+
+export const deleteSize = (baseUrl: string, id: string, token?: string | null) =>
+  fetchJson<{ deleted: boolean; id: string }>(
+    `${baseUrl}/api/sizes/${id}`,
+    { method: 'DELETE' },
+    token
+  );
+
 // Purchases
 export const getPurchases = (baseUrl: string, token?: string | null) =>
   fetchJson<Purchase[]>(`${baseUrl}/api/purchases`, undefined, token);
