@@ -17,6 +17,12 @@ data class ErrorResponse(
     val error: String
 )
 
+@Serializable
+data class DeleteResponse(
+    val deleted: Boolean,
+    val id: String
+)
+
 // 1. Users (never exposes password_hash)
 @Serializable
 data class UserSummary(
@@ -26,6 +32,13 @@ data class UserSummary(
     val isActive: Boolean,
     val createdAt: String,
     val updatedAt: String
+)
+
+@Serializable
+data class CreateUserRequest(
+    val email: String,
+    val fullName: String,
+    val passwordHash: String
 )
 
 // 2. Family Members
@@ -45,6 +58,15 @@ data class FamilyMember(
 @Serializable
 data class CreateMemberRequest(
     val userId: String,
+    val fullName: String,
+    val relationship: String = "member",
+    val gender: String? = null,
+    val birthDate: String? = null,
+    val email: String? = null
+)
+
+@Serializable
+data class UpdateMemberRequest(
     val fullName: String,
     val relationship: String = "member",
     val gender: String? = null,

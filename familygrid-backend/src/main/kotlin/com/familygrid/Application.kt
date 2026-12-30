@@ -1,13 +1,19 @@
 package com.familygrid
 
 import com.familygrid.config.DatabaseConfig
+import com.familygrid.controllers.FamilyGridController
+import com.familygrid.exceptions.ApiException
 import com.familygrid.models.ErrorResponse
+import com.familygrid.repositories.FamilyGridRepository
+import com.familygrid.repositories.PostgresFamilyGridRepository
 import com.familygrid.routes.apiRoutes
+import com.familygrid.services.FamilyGridService
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
+import io.ktor.server.plugins.BadRequestException
 import io.ktor.server.plugins.contentnegotiation.*
 import io.ktor.server.plugins.cors.routing.*
 import io.ktor.server.plugins.statuspages.*
@@ -26,12 +32,19 @@ fun main() {
     }.start(wait = true)
 }
 
-fun Application.module() {
-    DatabaseConfig.init()
-
-    monitor.subscribe(ApplicationStopped) {
-        DatabaseConfig.close()
+fun Application.module(
+    repository: FamilyGridRepository = PostgresFamilyGridRepository(),
+    initDatabase: Boolean = true
+) {
+    if (initDatabase) {
+        DatabaseConfig.init()
+        monitor.subscribe(ApplicationStopped) {
+            DatabaseConfig.close()
+        }
     }
+
+    val service = FamilyGridService(repository)
+    val controller = FamilyGridController(service)
 
     install(ContentNegotiation) {
         json(
@@ -54,16 +67,23 @@ fun Application.module() {
     }
 
     install(StatusPages) {
+        exception<ApiException> { call, cause ->
+            call.respond(cause.status, ErrorResponse(cause.message))
+        }
+
+        exception<BadRequestException> { call, _ ->
+            call.respond(HttpStatusCode.BadRequest, ErrorResponse("Invalid JSON request body."))
+        }
+
         exception<SQLException> { call, cause ->
-            // Map common PostgreSQL SQLSTATE codes without leaking SQL details
-            val status = when (cause.sqlState) {
+            val (status, message) = when (cause.sqlState) {
                 "23505" -> HttpStatusCode.Conflict to "Record already exists (unique constraint violation)."
                 "23503" -> HttpStatusCode.BadRequest to "Referenced record does not exist."
                 "23514", "22P02" -> HttpStatusCode.BadRequest to "Invalid field value."
                 else -> HttpStatusCode.InternalServerError to "Database error occurred."
             }
             appLogger.warn("Database SQLSTATE={} handled", cause.sqlState)
-            call.respond(status.first, ErrorResponse(status.second))
+            call.respond(status, ErrorResponse(message))
         }
 
         exception<Throwable> { call, cause ->
@@ -79,6 +99,6 @@ fun Application.module() {
         get("/") {
             call.respondText("FamilyGrid Kotlin API is running. Try GET /api/health")
         }
-        apiRoutes()
+        apiRoutes(controller)
     }
 }
