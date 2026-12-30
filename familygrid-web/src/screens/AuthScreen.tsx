@@ -1,0 +1,328 @@
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, TextInput, Pressable, ActivityIndicator } from 'react-native-web';
+import {
+  AuthResponse,
+  forgotPassword,
+  login,
+  resetPassword,
+  signup,
+} from '../services/authApi';
+import { colors, radii, spacing } from '../theme/palette';
+
+type AuthMode = 'login' | 'signup' | 'forgot' | 'reset';
+
+interface AuthScreenProps {
+  apiBaseUrl: string;
+  onAuthenticated: (auth: AuthResponse) => void;
+}
+
+export const AuthScreen: React.FC<AuthScreenProps> = ({
+  apiBaseUrl,
+  onAuthenticated,
+}) => {
+  const [mode, setMode] = useState<AuthMode>('login');
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [resetToken, setResetToken] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  const switchMode = (next: AuthMode) => {
+    setMode(next);
+    setError(null);
+    setSuccess(null);
+  };
+
+  const handleSubmit = async () => {
+    setError(null);
+    setSuccess(null);
+    setLoading(true);
+    try {
+      if (mode === 'login') {
+        const result = await login(apiBaseUrl, { email: email.trim(), password });
+        setSuccess(result.message);
+        onAuthenticated(result);
+      } else if (mode === 'signup') {
+        const result = await signup(apiBaseUrl, {
+          fullName: fullName.trim(),
+          email: email.trim(),
+          password,
+        });
+        setSuccess(result.message);
+        onAuthenticated(result);
+      } else if (mode === 'forgot') {
+        const result = await forgotPassword(apiBaseUrl, email.trim());
+        setSuccess(
+          result.devResetToken
+            ? `${result.message} Dev reset token: ${result.devResetToken}`
+            : result.message
+        );
+        if (result.devResetToken) {
+          setResetToken(result.devResetToken);
+        }
+      } else {
+        const result = await resetPassword(apiBaseUrl, {
+          token: resetToken.trim(),
+          newPassword,
+        });
+        setSuccess(result.message);
+        setPassword('');
+        setNewPassword('');
+        setMode('login');
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to reach the authentication server.'
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <View style={styles.page}>
+      <View style={styles.card}>
+        <View style={styles.brandRow}>
+          <View style={styles.logoBox}>
+            <Text style={styles.logoLetter}>F</Text>
+          </View>
+          <View>
+            <Text style={styles.brand}>FamilyGrid</Text>
+            <Text style={styles.subtitle}>Secure JWT Account Access</Text>
+          </View>
+        </View>
+
+        <View style={styles.modeTabs}>
+          {(
+            [
+              { key: 'login', label: 'Login' },
+              { key: 'signup', label: 'Sign Up' },
+              { key: 'forgot', label: 'Forgot' },
+              { key: 'reset', label: 'Reset' },
+            ] as { key: AuthMode; label: string }[]
+          ).map((item) => {
+            const active = mode === item.key;
+            return (
+              <Pressable
+                key={item.key}
+                onPress={() => switchMode(item.key)}
+                style={[styles.modeTab, active && styles.modeTabActive]}
+              >
+                <Text style={[styles.modeTabText, active && styles.modeTabTextActive]}>
+                  {item.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {error && (
+          <View style={styles.errorBanner}>
+            <Text style={styles.errorText}>{error}</Text>
+          </View>
+        )}
+
+        {success && (
+          <View style={styles.successBanner}>
+            <Text style={styles.successText}>{success}</Text>
+          </View>
+        )}
+
+        {mode === 'signup' && (
+          <>
+            <Text style={styles.label}>Full Name</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="e.g. Alex Rivera"
+              placeholderTextColor={colors.placeholder}
+              value={fullName}
+              onChangeText={setFullName}
+            />
+          </>
+        )}
+
+        {mode !== 'reset' && (
+          <>
+            <Text style={styles.label}>Email</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="alex@familygrid.local"
+              placeholderTextColor={colors.placeholder}
+              autoCapitalize="none"
+              value={email}
+              onChangeText={setEmail}
+            />
+          </>
+        )}
+
+        {(mode === 'login' || mode === 'signup') && (
+          <>
+            <Text style={styles.label}>Password</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="At least 8 characters (letters + numbers)"
+              placeholderTextColor={colors.placeholder}
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+            />
+          </>
+        )}
+
+        {mode === 'reset' && (
+          <>
+            <Text style={styles.label}>Reset Token</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Paste your password reset token"
+              placeholderTextColor={colors.placeholder}
+              autoCapitalize="none"
+              value={resetToken}
+              onChangeText={setResetToken}
+            />
+            <Text style={styles.label}>New Password</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="At least 8 characters (letters + numbers)"
+              placeholderTextColor={colors.placeholder}
+              secureTextEntry
+              value={newPassword}
+              onChangeText={setNewPassword}
+            />
+          </>
+        )}
+
+        <Pressable
+          style={[styles.submitButton, loading && styles.submitDisabled]}
+          disabled={loading}
+          onPress={handleSubmit}
+        >
+          {loading ? (
+            <ActivityIndicator size="small" color={colors.white} />
+          ) : (
+            <Text style={styles.submitText}>
+              {mode === 'login'
+                ? 'Sign In'
+                : mode === 'signup'
+                  ? 'Create Account'
+                  : mode === 'forgot'
+                    ? 'Request Reset Link'
+                    : 'Reset Password'}
+            </Text>
+          )}
+        </Pressable>
+
+        <Text style={styles.apiNote}>Connected backend: {apiBaseUrl}</Text>
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  page: {
+    flex: 1,
+    minHeight: '100vh' as unknown as number,
+    backgroundColor: colors.cream,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.xl,
+  },
+  card: {
+    width: '100%',
+    maxWidth: 460,
+    backgroundColor: colors.white,
+    borderRadius: radii.lg,
+    padding: spacing.xxl,
+    gap: spacing.sm,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    borderTopWidth: 5,
+    borderTopColor: colors.navy,
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  logoBox: {
+    width: 40,
+    height: 40,
+    borderRadius: radii.md,
+    backgroundColor: colors.coral,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoLetter: { color: colors.navy, fontSize: 20, fontWeight: '600' },
+  brand: { color: colors.navy, fontSize: 22, fontWeight: '600' },
+  subtitle: { color: colors.teal, fontSize: 13, fontWeight: '500' },
+  modeTabs: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    marginBottom: spacing.sm,
+    flexWrap: 'wrap',
+  },
+  modeTab: {
+    flex: 1,
+    minWidth: 74,
+    paddingVertical: 8,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.cream,
+    alignItems: 'center',
+  },
+  modeTabActive: {
+    backgroundColor: colors.navy,
+    borderColor: colors.navy,
+  },
+  modeTabText: { color: colors.navy, fontSize: 13, fontWeight: '500' },
+  modeTabTextActive: { color: colors.mint, fontWeight: '600' },
+  label: { color: colors.navy, fontSize: 13, fontWeight: '500', marginTop: 4 },
+  input: {
+    borderWidth: 1.5,
+    borderColor: colors.teal,
+    borderRadius: radii.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 10,
+    fontSize: 14,
+    color: colors.navy,
+    backgroundColor: colors.cream,
+  },
+  submitButton: {
+    backgroundColor: colors.teal,
+    paddingVertical: 12,
+    borderRadius: radii.sm,
+    alignItems: 'center',
+    marginTop: spacing.md,
+  },
+  submitDisabled: { opacity: 0.7 },
+  submitText: { color: colors.white, fontSize: 14, fontWeight: '600' },
+  errorBanner: {
+    backgroundColor: colors.softCoralBg,
+    borderWidth: 1.5,
+    borderColor: colors.coral,
+    borderRadius: radii.sm,
+    padding: spacing.md,
+  },
+  errorText: { color: colors.navy, fontSize: 13, fontWeight: '500' },
+  successBanner: {
+    backgroundColor: colors.softMintBg,
+    borderWidth: 1.5,
+    borderColor: colors.teal,
+    borderRadius: radii.sm,
+    padding: spacing.md,
+  },
+  successText: { color: colors.navy, fontSize: 13, fontWeight: '500' },
+  apiNote: {
+    marginTop: spacing.sm,
+    fontSize: 12,
+    color: colors.textMuted,
+    textAlign: 'center',
+  },
+});

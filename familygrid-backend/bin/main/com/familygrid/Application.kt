@@ -1,16 +1,24 @@
 package com.familygrid
 
 import com.familygrid.config.DatabaseConfig
+import com.familygrid.controllers.AuthController
 import com.familygrid.controllers.FamilyGridController
 import com.familygrid.exceptions.ApiException
 import com.familygrid.models.ErrorResponse
+import com.familygrid.repositories.AuthRepository
 import com.familygrid.repositories.FamilyGridRepository
+import com.familygrid.repositories.PostgresAuthRepository
 import com.familygrid.repositories.PostgresFamilyGridRepository
 import com.familygrid.routes.apiRoutes
+import com.familygrid.routes.authRoutes
+import com.familygrid.security.AuthConfig
+import com.familygrid.services.AuthService
 import com.familygrid.services.FamilyGridService
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
+import io.ktor.server.auth.*
+import io.ktor.server.auth.jwt.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
 import io.ktor.server.plugins.BadRequestException
@@ -34,6 +42,7 @@ fun main() {
 
 fun Application.module(
     repository: FamilyGridRepository = PostgresFamilyGridRepository(),
+    authRepository: AuthRepository = PostgresAuthRepository(),
     initDatabase: Boolean = true
 ) {
     if (initDatabase) {
@@ -45,6 +54,8 @@ fun Application.module(
 
     val service = FamilyGridService(repository)
     val controller = FamilyGridController(service)
+    val authService = AuthService(authRepository)
+    val authController = AuthController(authService)
 
     install(ContentNegotiation) {
         json(
@@ -53,6 +64,30 @@ fun Application.module(
                 ignoreUnknownKeys = true
             }
         )
+    }
+
+    install(Authentication) {
+        jwt("auth-jwt") {
+            realm = AuthConfig.realm
+            verifier(AuthConfig.verifier)
+            validate { credential ->
+                val subject = credential.payload.subject
+                val jti = credential.payload.id
+                if (subject.isNullOrBlank() || jti.isNullOrBlank()) {
+                    null
+                } else if (authService.isTokenRevoked(jti)) {
+                    null
+                } else {
+                    JWTPrincipal(credential.payload)
+                }
+            }
+            challenge { _, _ ->
+                call.respond(
+                    HttpStatusCode.Unauthorized,
+                    ErrorResponse("Invalid, expired, or revoked authentication token.")
+                )
+            }
+        }
     }
 
     install(CORS) {
@@ -99,6 +134,7 @@ fun Application.module(
         get("/") {
             call.respondText("FamilyGrid Kotlin API is running. Try GET /api/health")
         }
+        authRoutes(authController)
         apiRoutes(controller)
     }
 }

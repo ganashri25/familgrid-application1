@@ -1,0 +1,249 @@
+import 'package:flutter/material.dart';
+import '../services/auth_service.dart';
+import '../theme/app_theme.dart';
+
+enum _AuthMode { login, signup, forgot, reset }
+
+class AuthScreen extends StatefulWidget {
+  final String apiBaseUrl;
+  final ValueChanged<AuthResult> onAuthenticated;
+
+  const AuthScreen({
+    super.key,
+    required this.apiBaseUrl,
+    required this.onAuthenticated,
+  });
+
+  @override
+  State<AuthScreen> createState() => _AuthScreenState();
+}
+
+class _AuthScreenState extends State<AuthScreen> {
+  _AuthMode _mode = _AuthMode.login;
+  final _nameCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _passwordCtrl = TextEditingController();
+  final _tokenCtrl = TextEditingController();
+  final _newPasswordCtrl = TextEditingController();
+
+  bool _loading = false;
+  String? _error;
+  String? _success;
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _emailCtrl.dispose();
+    _passwordCtrl.dispose();
+    _tokenCtrl.dispose();
+    _newPasswordCtrl.dispose();
+    super.dispose();
+  }
+
+  void _setMode(_AuthMode mode) {
+    setState(() {
+      _mode = mode;
+      _error = null;
+      _success = null;
+    });
+  }
+
+  Future<void> _submit() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+      _success = null;
+    });
+    final service = AuthService(baseUrl: widget.apiBaseUrl);
+    try {
+      if (_mode == _AuthMode.login) {
+        final result = await service.login(
+          email: _emailCtrl.text.trim(),
+          password: _passwordCtrl.text,
+        );
+        widget.onAuthenticated(result);
+      } else if (_mode == _AuthMode.signup) {
+        final result = await service.signup(
+          fullName: _nameCtrl.text.trim(),
+          email: _emailCtrl.text.trim(),
+          password: _passwordCtrl.text,
+        );
+        widget.onAuthenticated(result);
+      } else if (_mode == _AuthMode.forgot) {
+        final result = await service.forgotPassword(_emailCtrl.text.trim());
+        setState(() {
+          _success = result.devResetToken != null
+              ? '${result.message} Dev token: ${result.devResetToken}'
+              : result.message;
+          if (result.devResetToken != null) {
+            _tokenCtrl.text = result.devResetToken!;
+          }
+        });
+      } else {
+        final result = await service.resetPassword(
+          token: _tokenCtrl.text.trim(),
+          newPassword: _newPasswordCtrl.text,
+        );
+        setState(() {
+          _success = result.message;
+          _passwordCtrl.clear();
+          _newPasswordCtrl.clear();
+          _mode = _AuthMode.login;
+        });
+      }
+    } catch (e) {
+      setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text(
+                      'FamilyGrid',
+                      style: TextStyle(
+                        color: AppTheme.navy,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    const Text(
+                      'Secure JWT Account Access',
+                      style: TextStyle(
+                        color: AppTheme.teal,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        _tab('Login', _AuthMode.login),
+                        _tab('Sign Up', _AuthMode.signup),
+                        _tab('Forgot', _AuthMode.forgot),
+                        _tab('Reset', _AuthMode.reset),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    if (_error != null) _banner(_error!, isError: true),
+                    if (_success != null) _banner(_success!, isError: false),
+                    if (_mode == _AuthMode.signup) ...[
+                      TextField(
+                        controller: _nameCtrl,
+                        decoration: const InputDecoration(labelText: 'Full Name'),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    if (_mode != _AuthMode.reset) ...[
+                      TextField(
+                        controller: _emailCtrl,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: const InputDecoration(labelText: 'Email'),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    if (_mode == _AuthMode.login || _mode == _AuthMode.signup) ...[
+                      TextField(
+                        controller: _passwordCtrl,
+                        obscureText: true,
+                        decoration: const InputDecoration(labelText: 'Password'),
+                      ),
+                      const SizedBox(height: 14),
+                    ],
+                    if (_mode == _AuthMode.reset) ...[
+                      TextField(
+                        controller: _tokenCtrl,
+                        decoration: const InputDecoration(labelText: 'Reset Token'),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: _newPasswordCtrl,
+                        obscureText: true,
+                        decoration: const InputDecoration(labelText: 'New Password'),
+                      ),
+                      const SizedBox(height: 14),
+                    ],
+                    ElevatedButton(
+                      onPressed: _loading ? null : _submit,
+                      child: _loading
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Text(
+                              _mode == _AuthMode.login
+                                  ? 'Sign In'
+                                  : _mode == _AuthMode.signup
+                                      ? 'Create Account'
+                                      : _mode == _AuthMode.forgot
+                                          ? 'Request Reset Link'
+                                          : 'Reset Password',
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tab(String label, _AuthMode mode) {
+    final active = _mode == mode;
+    return ChoiceChip(
+      label: Text(label),
+      selected: active,
+      selectedColor: AppTheme.navy,
+      backgroundColor: AppTheme.cream,
+      labelStyle: TextStyle(
+        color: active ? AppTheme.mint : AppTheme.navy,
+        fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+      ),
+      onSelected: (_) => _setMode(mode),
+    );
+  }
+
+  Widget _banner(String text, {required bool isError}) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: isError ? AppTheme.softCoralBg : AppTheme.softMintBg,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: isError ? AppTheme.coral : AppTheme.teal,
+          width: 1.5,
+        ),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: AppTheme.navy,
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    );
+  }
+}

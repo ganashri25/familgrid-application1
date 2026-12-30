@@ -1,21 +1,116 @@
-import React, { useState } from 'react';
-import { View, ScrollView, StyleSheet } from 'react-native-web';
+import React, { useEffect, useState } from 'react';
+import { View, ScrollView, StyleSheet, ActivityIndicator } from 'react-native-web';
 import { NavBar } from './components/NavBar';
+import { AuthScreen } from './screens/AuthScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { MembersScreen } from './screens/MembersScreen';
 import { EventsScreen } from './screens/EventsScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { DEFAULT_API_BASE_URL } from './services/api';
+import { AuthResponse, getMe, logout, UserSummary } from './services/authApi';
 import { TabKey } from './types/api';
 import { colors, spacing } from './theme/palette';
+
+const TOKEN_STORAGE_KEY = 'familygrid_jwt_token';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabKey>('home');
   const [apiBaseUrl, setApiBaseUrl] = useState(DEFAULT_API_BASE_URL);
+  const [token, setToken] = useState<string | null>(() => {
+    try {
+      return window.localStorage.getItem(TOKEN_STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  });
+  const [user, setUser] = useState<UserSummary | null>(null);
+  const [checkingSession, setCheckingSession] = useState<boolean>(!!token);
+
+  useEffect(() => {
+    if (!token) {
+      setUser(null);
+      setCheckingSession(false);
+      return;
+    }
+    let active = true;
+    setCheckingSession(true);
+    getMe(apiBaseUrl, token)
+      .then((me) => {
+        if (active) setUser(me);
+      })
+      .catch(() => {
+        // Never keep an unverified/invalid token as authenticated
+        if (active) {
+          setToken(null);
+          setUser(null);
+          try {
+            window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+          } catch {
+            // ignore storage errors
+          }
+        }
+      })
+      .finally(() => {
+        if (active) setCheckingSession(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [apiBaseUrl, token]);
+
+  const handleAuthenticated = (auth: AuthResponse) => {
+    setToken(auth.token);
+    setUser(auth.user);
+    try {
+      window.localStorage.setItem(TOKEN_STORAGE_KEY, auth.token);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const handleLogout = async () => {
+    if (token) {
+      try {
+        await logout(apiBaseUrl, token);
+      } catch {
+        // Even if backend is unreachable, clear local session immediately
+      }
+    }
+    setToken(null);
+    setUser(null);
+    setActiveTab('home');
+    try {
+      window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  if (checkingSession) {
+    return (
+      <View style={styles.loadingWrap}>
+        <ActivityIndicator size="large" color={colors.teal} />
+      </View>
+    );
+  }
+
+  if (!user || !token) {
+    return (
+      <AuthScreen
+        apiBaseUrl={apiBaseUrl}
+        onAuthenticated={handleAuthenticated}
+      />
+    );
+  }
 
   return (
     <View style={styles.root}>
-      <NavBar activeTab={activeTab} onSelect={setActiveTab} />
+      <NavBar
+        activeTab={activeTab}
+        onSelect={setActiveTab}
+        userEmail={user.email}
+        onLogout={handleLogout}
+      />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.inner}>
           {activeTab === 'home' && <HomeScreen apiBaseUrl={apiBaseUrl} />}
@@ -34,6 +129,13 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  loadingWrap: {
+    flex: 1,
+    minHeight: '100vh' as unknown as number,
+    backgroundColor: colors.cream,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   root: {
     flex: 1,
     minHeight: '100vh' as unknown as number,

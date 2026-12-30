@@ -6,6 +6,8 @@ import { colors, radii, spacing } from '../theme/palette';
 interface NavBarProps {
   activeTab: TabKey;
   onSelect: (tab: TabKey) => void;
+  userEmail?: string;
+  onLogout?: () => void;
 }
 
 const TABS: { key: TabKey; label: string; icon: string }[] = [
@@ -15,7 +17,7 @@ const TABS: { key: TabKey; label: string; icon: string }[] = [
   { key: 'settings', label: 'Settings', icon: '⚙' },
 ];
 
-export const NavBar: React.FC<NavBarProps> = ({ activeTab, onSelect }) => {
+export const NavBar: React.FC<NavBarProps> = ({ activeTab, onSelect, userEmail, onLogout }) => {
   return (
     <View style={styles.container}>
       <View style={styles.brandWrap}>
@@ -46,6 +48,13 @@ export const NavBar: React.FC<NavBarProps> = ({ activeTab, onSelect }) => {
             </Pressable>
           );
         })}
+        {onLogout && (
+          <Pressable onPress={onLogout} style={styles.logoutButton}>
+            <Text style={styles.logoutText}>
+              {userEmail ? `Logout` : 'Sign Out'}
+            </Text>
+          </Pressable>
+        )}
       </View>
     </View>
   );
@@ -125,5 +134,16 @@ const styles = StyleSheet.create({
   },
   tabTextActive: {
     color: colors.navy,
+  },
+  logoutButton: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: 9,
+    borderRadius: radii.pill,
+    backgroundColor: colors.coral,
+  },
+  logoutText: {
+    color: colors.navy,
+    fontSize: 14,
+    fontWeight: '600',
   },
 });
