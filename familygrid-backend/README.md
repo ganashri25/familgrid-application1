@@ -1,39 +1,31 @@
-# FamilyGrid Backend (Kotlin + Ktor + PostgreSQL)
+# FamilyGrid Backend (Kotlin + Ktor + Secure PostgreSQL)
 
-Lightweight Kotlin REST API using Ktor 3, HikariCP, and PostgreSQL JDBC.
+REST API using Ktor 3, HikariCP, and PostgreSQL JDBC with parameterized queries and environment-based credentials.
 
-## Folder Structure
-```text
-familygrid-backend/
-├── build.gradle.kts
-├── settings.gradle.kts
-├── gradle.properties
-├── .env.example
-└── src/main/
-    ├── kotlin/com/familygrid/
-    │   ├── Application.kt
-    │   ├── config/DatabaseConfig.kt
-    │   ├── models/Models.kt
-    │   └── routes/ApiRoutes.kt
-    └── resources/logback.xml
-```
+## Security Features
+- **No hardcoded credentials:** `DB_URL`, `DB_USER`, and `DB_PASSWORD` are read exclusively from environment variables.
+- **SSL/TLS support:** Configure `DB_SSL_MODE` (`prefer` locally, `require` or `verify-full` in production).
+- **SQL injection protection:** All queries use `PreparedStatement` with bound parameters.
+- **Safe errors:** PostgreSQL `SQLSTATE` errors (`23505`, `23503`, `23514`, `22P02`) are mapped to clean JSON messages without leaking SQL internals, stack traces, or credentials.
+- **Password privacy:** `GET /api/users` never selects or returns `password_hash`.
+- **Clean shutdown:** HikariCP pool closes gracefully on `ApplicationStopped`.
 
-## Endpoints
-- `GET /` — quick alive check
-- `GET /api/health` — returns backend + PostgreSQL connection status
-- `GET /api/members` — returns family members (`source: "postgres"` or `"fallback"`)
-- `POST /api/members` — inserts a new member into PostgreSQL
-- `GET /api/events` — returns upcoming family events
+## API Endpoints
+- `GET /api/health` — backend, database, and `sslMode` status
+- `GET /api/users` — user summaries (no password hashes)
+- `GET /api/members`, `POST /api/members`
+- `GET /api/measurements[?memberId=<uuid>]`, `POST /api/measurements`
+- `GET /api/brands`, `POST /api/brands`
+- `GET /api/sizes[?memberId=<uuid>]`, `POST /api/sizes`
+- `GET /api/purchases[?memberId=<uuid>]`, `POST /api/purchases`
+- `GET /api/notes[?memberId=<uuid>]`, `POST /api/notes`
 
-## Run
-Requires JDK 21 and Gradle (or Android Studio / IntelliJ IDEA, which includes Gradle).
-
+## Run Locally (PowerShell)
 ```powershell
+$env:DB_URL="jdbc:postgresql://localhost:5432/familygrid"
+$env:DB_USER="familygrid_user"
+$env:DB_PASSWORD="your_strong_password"
+$env:DB_SSL_MODE="prefer"
 cd familygrid-backend
 gradle run
-```
-
-To build without running:
-```powershell
-gradle build
 ```
