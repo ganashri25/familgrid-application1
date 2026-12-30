@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.sm,
   },
-  title: { fontSize: 26, fontWeight: '800', color: colors.navy },
+  title: { fontSize: 26, fontWeight: '600', color: colors.navy },
   subtitle: { fontSize: 14, color: colors.textSecondary, marginTop: 2 },
   sourcePill: {
     backgroundColor: colors.mint,
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: radii.pill,
   },
-  sourcePillText: { fontSize: 12, fontWeight: '800', color: colors.navy },
+  sourcePillText: { fontSize: 12, fontWeight: '600', color: colors.navy },
   errorBanner: {
     backgroundColor: colors.softCoralBg,
     borderWidth: 1.5,
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.sm,
   },
-  eventTitle: { fontSize: 18, fontWeight: '800', color: colors.navy },
+  eventTitle: { fontSize: 18, fontWeight: '600', color: colors.navy },
   locationBadge: {
     backgroundColor: colors.softMintBg,
     borderWidth: 1,
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: radii.pill,
   },
-  locationBadgeText: { fontSize: 12, fontWeight: '700', color: colors.navy },
+  locationBadgeText: { fontSize: 12, fontWeight: '500', color: colors.navy },
   eventMeta: { fontSize: 13, fontWeight: '600', color: colors.teal },
   notes: { fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
 });

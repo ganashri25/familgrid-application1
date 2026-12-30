@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.sm,
   },
-  title: { fontSize: 26, fontWeight: '800', color: colors.navy },
+  title: { fontSize: 26, fontWeight: '600', color: colors.navy },
   subtitle: { fontSize: 14, color: colors.textSecondary, marginTop: 2 },
   sourcePill: {
     backgroundColor: colors.mint,
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: radii.pill,
   },
-  sourcePillText: { fontSize: 12, fontWeight: '800', color: colors.navy },
+  sourcePillText: { fontSize: 12, fontWeight: '600', color: colors.navy },
   card: {
     backgroundColor: colors.white,
     borderRadius: radii.lg,
@@ -159,9 +159,9 @@ const styles = StyleSheet.create({
     borderTopWidth: 4,
     borderTopColor: colors.teal,
   },
-  cardTitle: { fontSize: 18, fontWeight: '800', color: colors.navy },
+  cardTitle: { fontSize: 18, fontWeight: '600', color: colors.navy },
   helper: { fontSize: 13, color: colors.textMuted, marginBottom: spacing.xs },
-  fieldLabel: { fontSize: 13, fontWeight: '700', color: colors.navy, marginTop: 4 },
+  fieldLabel: { fontSize: 13, fontWeight: '500', color: colors.navy, marginTop: 4 },
   input: {
     borderWidth: 1.5,
     borderColor: colors.teal,
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.sm,
     marginTop: spacing.sm,
   },
-  buttonText: { color: colors.white, fontWeight: '700', fontSize: 14 },
+  buttonText: { color: colors.white, fontWeight: '500', fontSize: 14 },
   errorBanner: {
     backgroundColor: colors.softCoralBg,
     borderWidth: 1.5,
@@ -209,9 +209,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { color: colors.mint, fontSize: 17, fontWeight: '800' },
+  avatarText: { color: colors.mint, fontSize: 17, fontWeight: '600' },
   memberInfo: { flex: 1 },
-  memberName: { fontSize: 16, fontWeight: '700', color: colors.navy },
+  memberName: { fontSize: 16, fontWeight: '500', color: colors.navy },
   memberMeta: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
   roleBadge: {
     backgroundColor: colors.coral,
@@ -219,5 +219,5 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: radii.pill,
   },
-  roleBadgeText: { color: colors.navy, fontSize: 12, fontWeight: '800' },
+  roleBadgeText: { color: colors.navy, fontSize: 12, fontWeight: '600' },
 });

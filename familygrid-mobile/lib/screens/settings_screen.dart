@@ -39,7 +39,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         backgroundColor: AppTheme.navy,
         content: Text(
           'API URL updated',
-          style: TextStyle(color: AppTheme.mint, fontWeight: FontWeight.w700),
+          style: TextStyle(color: AppTheme.mint, fontWeight: FontWeight.w500),
         ),
       ),
     );
@@ -60,7 +60,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   'Backend Base URL',
                   style: TextStyle(
                     color: AppTheme.navy,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     fontSize: 16,
                   ),
                 ),

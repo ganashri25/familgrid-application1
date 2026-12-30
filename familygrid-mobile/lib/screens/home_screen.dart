@@ -80,7 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(
                   color: AppTheme.mint,
                   fontSize: 12,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: 1.2,
                 ),
               ),
@@ -90,7 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(
                   color: AppTheme.cream,
                   fontSize: 24,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               SizedBox(height: 6),
@@ -120,7 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: TextStyle(
                         color: AppTheme.navy,
                         fontSize: 17,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     Container(
@@ -137,7 +137,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: const TextStyle(
                           color: AppTheme.navy,
                           fontSize: 11,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -160,7 +160,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: TextStyle(
                           color: AppTheme.teal,
                           fontSize: 11,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -182,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     '● Backend: ${_health!.status.toUpperCase()}',
                     style: const TextStyle(
                       color: AppTheme.teal,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(
@@ -191,7 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       color: _health!.database == 'connected'
                           ? AppTheme.teal
                           : const Color(0xFFB45309),
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -202,7 +202,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     '● Backend unreachable',
                     style: TextStyle(
                       color: Color(0xFFB91C1C),
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 4),

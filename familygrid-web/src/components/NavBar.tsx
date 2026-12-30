@@ -80,12 +80,12 @@ const styles = StyleSheet.create({
   logoLetter: {
     color: colors.navy,
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '600',
   },
   brand: {
     color: colors.cream,
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '600',
     letterSpacing: 0.2,
   },
   tagline: {
@@ -116,12 +116,12 @@ const styles = StyleSheet.create({
   tabIcon: {
     color: colors.cream,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   tabText: {
     color: colors.cream,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   tabTextActive: {
     color: colors.navy,

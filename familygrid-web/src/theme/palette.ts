@@ -20,6 +20,15 @@ export const colors = {
   softNavyBg: '#E2E8F0',
 } as const;
 
+export const fonts = {
+  family: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+  weight: {
+    regular: '400',
+    medium: '500',
+    semibold: '600',
+  },
+} as const;
+
 export const spacing = {
   xs: 4,
   sm: 8,

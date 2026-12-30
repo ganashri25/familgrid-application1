@@ -82,7 +82,7 @@ class _MembersScreenState extends State<MembersScreen> {
               style: const TextStyle(
                 color: AppTheme.navy,
                 fontSize: 12,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -100,7 +100,7 @@ class _MembersScreenState extends State<MembersScreen> {
                       : '?',
                   style: const TextStyle(
                     color: AppTheme.mint,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -108,7 +108,7 @@ class _MembersScreenState extends State<MembersScreen> {
                 member.fullName,
                 style: const TextStyle(
                   color: AppTheme.navy,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
               subtitle: Text(
@@ -128,7 +128,7 @@ class _MembersScreenState extends State<MembersScreen> {
                   style: const TextStyle(
                     color: AppTheme.navy,
                     fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),

@@ -53,7 +53,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
 const styles = StyleSheet.create({
   container: { gap: spacing.md },
-  title: { fontSize: 26, fontWeight: '800', color: colors.navy },
+  title: { fontSize: 26, fontWeight: '600', color: colors.navy },
   subtitle: { fontSize: 14, color: colors.textSecondary },
   card: {
     backgroundColor: colors.white,
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 4,
     borderTopColor: colors.teal,
   },
-  label: { fontSize: 15, fontWeight: '800', color: colors.navy },
+  label: { fontSize: 15, fontWeight: '600', color: colors.navy },
   input: {
     borderWidth: 1.5,
     borderColor: colors.teal,
@@ -88,12 +88,12 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     borderRadius: radii.sm,
   },
-  buttonText: { color: colors.white, fontWeight: '700', fontSize: 14 },
+  buttonText: { color: colors.white, fontWeight: '500', fontSize: 14 },
   savedBadge: {
     backgroundColor: colors.mint,
     paddingHorizontal: spacing.md,
     paddingVertical: 6,
     borderRadius: radii.pill,
   },
-  savedText: { color: colors.navy, fontWeight: '800', fontSize: 13 },
+  savedText: { color: colors.navy, fontWeight: '600', fontSize: 13 },
 });

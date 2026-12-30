@@ -82,7 +82,7 @@ class _EventsScreenState extends State<EventsScreen> {
               style: const TextStyle(
                 color: AppTheme.navy,
                 fontSize: 12,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -100,7 +100,7 @@ class _EventsScreenState extends State<EventsScreen> {
                 event.title,
                 style: const TextStyle(
                   color: AppTheme.navy,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
               subtitle: Text(

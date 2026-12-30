@@ -146,10 +146,10 @@ const styles = StyleSheet.create({
   heroEyebrow: {
     color: colors.mint,
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '600',
     letterSpacing: 1.2,
   },
-  title: { fontSize: 26, fontWeight: '800', color: colors.cream },
+  title: { fontSize: 26, fontWeight: '600', color: colors.cream },
   subtitle: { fontSize: 15, color: colors.cream, lineHeight: 22, opacity: 0.92 },
   card: {
     backgroundColor: colors.white,
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.sm,
   },
-  cardTitle: { fontSize: 18, fontWeight: '800', color: colors.navy },
+  cardTitle: { fontSize: 18, fontWeight: '600', color: colors.navy },
   badge: {
     paddingHorizontal: spacing.md,
     paddingVertical: 5,
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   badgeWarn: { backgroundColor: colors.coral },
   badgeError: { backgroundColor: colors.coral },
   badgeNeutral: { backgroundColor: colors.softNavyBg },
-  badgeText: { color: colors.navy, fontSize: 11, fontWeight: '800', letterSpacing: 0.6 },
+  badgeText: { color: colors.navy, fontSize: 11, fontWeight: '600', letterSpacing: 0.6 },
   metaBox: {
     backgroundColor: colors.cream,
     borderRadius: radii.sm,
@@ -186,12 +186,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  metaLabel: { fontSize: 11, fontWeight: '800', color: colors.teal, letterSpacing: 0.8 },
+  metaLabel: { fontSize: 11, fontWeight: '600', color: colors.teal, letterSpacing: 0.8 },
   metaValue: { fontSize: 14, fontWeight: '600', color: colors.navy, marginTop: 2 },
   statusBlock: { gap: 6, marginVertical: 2 },
-  okText: { fontSize: 15, fontWeight: '800', color: colors.teal },
-  warnText: { fontSize: 15, fontWeight: '800', color: '#B45309' },
-  errorText: { fontSize: 15, fontWeight: '800', color: '#B91C1C' },
+  okText: { fontSize: 15, fontWeight: '600', color: colors.teal },
+  warnText: { fontSize: 15, fontWeight: '600', color: '#B45309' },
+  errorText: { fontSize: 15, fontWeight: '600', color: '#B91C1C' },
   message: { fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
   button: {
     alignSelf: 'flex-start',
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.sm,
     marginTop: 4,
   },
-  buttonText: { color: colors.white, fontWeight: '700', fontSize: 14 },
+  buttonText: { color: colors.white, fontWeight: '600', fontSize: 14 },
   paletteStrip: {
     backgroundColor: colors.white,
     borderRadius: radii.lg,
@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.border,
   },
-  paletteTitle: { fontSize: 14, fontWeight: '800', color: colors.navy },
+  paletteTitle: { fontSize: 14, fontWeight: '600', color: colors.navy },
   swatchRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   swatch: {
     minWidth: 96,
@@ -219,6 +219,6 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     borderWidth: 1.5,
   },
-  swatchLabel: { fontSize: 13, fontWeight: '800' },
+  swatchLabel: { fontSize: 13, fontWeight: '600' },
   swatchHex: { fontSize: 11, fontWeight: '600', marginTop: 2 },
 });
