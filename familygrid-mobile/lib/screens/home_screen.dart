@@ -17,91 +17,94 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   HealthResponse? _health;
-  String? _error;
+  List<FamilyMember> _members = [];
+  List<SavedSize> _sizes = [];
+  List<Brand> _brands = [];
+  List<Purchase> _purchases = [];
+  List<String> _errors = [];
   bool _loading = false;
 
   @override
   void initState() {
     super.initState();
-    _checkHealth();
+    _loadDashboard();
   }
 
-  Future<void> _checkHealth() async {
+  Future<void> _loadDashboard() async {
     setState(() {
       _loading = true;
-      _error = null;
+      _errors = [];
     });
+
+    final api = ApiService(
+      baseUrl: widget.authState.apiBaseUrl,
+      token: widget.authState.token,
+    );
+    final nextErrors = <String>[];
+
+    HealthResponse? health;
+    List<FamilyMember> members = [];
+    List<SavedSize> sizes = [];
+    List<Brand> brands = [];
+    List<Purchase> purchases = [];
+
     try {
-      final result = await ApiService(
-        baseUrl: widget.authState.apiBaseUrl,
-        token: widget.authState.token,
-      ).getHealth();
-      setState(() => _health = result);
-    } catch (e) {
-      setState(() {
-        _health = null;
-        _error = e.toString().replaceFirst('Exception: ', '');
-      });
-    } finally {
-      if (mounted) setState(() => _loading = false);
+      health = await api.getHealth();
+    } catch (_) {
+      nextErrors.add('Health check failed');
     }
+    try {
+      members = (await api.getMembers()).members;
+    } catch (_) {
+      nextErrors.add('Members unavailable');
+    }
+    try {
+      sizes = await api.getSizes();
+    } catch (_) {
+      nextErrors.add('Sizes unavailable');
+    }
+    try {
+      brands = await api.getBrands();
+    } catch (_) {
+      nextErrors.add('Brands unavailable');
+    }
+    try {
+      purchases = await api.getPurchases();
+    } catch (_) {
+      nextErrors.add('Purchases unavailable');
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _health = health;
+      _members = members;
+      _sizes = sizes;
+      _brands = brands;
+      _purchases = purchases;
+      _errors = nextErrors;
+      _loading = false;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final userName = widget.authState.user?.fullName ?? 'Member';
-    final badgeLabel = _health != null
-        ? (_health!.database == 'connected' ? 'CONNECTED' : 'DB OFFLINE')
-        : (_error != null ? 'OFFLINE' : 'CHECKING');
-    final badgeBg = (_health?.database == 'connected')
-        ? AppTheme.mint
-        : AppTheme.coral;
+    final dbConnected = _health?.database == 'connected';
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: AppTheme.navy,
-            borderRadius: BorderRadius.circular(16),
-            border: const Border(
-              left: BorderSide(color: AppTheme.coral, width: 6),
+    return RefreshIndicator(
+      onRefresh: _loadDashboard,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppTheme.navy,
+              borderRadius: BorderRadius.circular(16),
+              border: const Border(
+                left: BorderSide(color: AppTheme.coral, width: 6),
+              ),
             ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'FAMILYGRID HUB',
-                style: TextStyle(
-                  color: AppTheme.mint,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 1.0,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Welcome, $userName',
-                style: const TextStyle(
-                  color: AppTheme.cream,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Connected to your live FamilyGrid Kotlin API and PostgreSQL database.',
-                style: TextStyle(color: AppTheme.cream, fontSize: 13),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -109,82 +112,250 @@ class _HomeScreenState extends State<HomeScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text(
-                      'Backend Status',
+                      'FAMILYGRID DASHBOARD',
                       style: TextStyle(
-                        color: AppTheme.navy,
-                        fontSize: 16,
+                        color: AppTheme.mint,
+                        fontSize: 11,
                         fontWeight: FontWeight.w600,
+                        letterSpacing: 1.0,
                       ),
                     ),
-                    FgBadge(label: badgeLabel, backgroundColor: badgeBg),
+                    FgBadge(
+                      label: _loading
+                          ? 'LOADING'
+                          : dbConnected
+                              ? 'DB CONNECTED'
+                              : 'DB OFFLINE',
+                      backgroundColor: dbConnected ? AppTheme.mint : AppTheme.coral,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text('API: ${widget.authState.apiBaseUrl}'),
-                const SizedBox(height: 8),
-                if (_loading)
-                  const CircularProgressIndicator(color: AppTheme.teal),
-                if (!_loading && _health != null) ...[
-                  Text('Backend: ${_health!.status.toUpperCase()}'),
-                  Text('Database: ${_health!.database.toUpperCase()}'),
-                  Text('SSL Mode: ${_health!.sslMode}'),
-                ],
-                if (!_loading && _error != null)
-                  FgStatusBanner(message: _error!, isError: true),
-                const SizedBox(height: 12),
-                ElevatedButton.icon(
-                  onPressed: _checkHealth,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Refresh'),
+                Text(
+                  'Welcome back, $userName',
+                  style: const TextStyle(
+                    color: AppTheme.cream,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Live overview loaded from PostgreSQL through the Kotlin API.',
+                  style: TextStyle(color: AppTheme.cream, fontSize: 13),
                 ),
               ],
             ),
           ),
-        ),
-        const SizedBox(height: 16),
-        const Text(
-          'Explore Features',
-          style: TextStyle(
-            color: AppTheme.navy,
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
+          const SizedBox(height: 12),
+          if (_errors.isNotEmpty && !_loading)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: FgStatusBanner(
+                message: 'Could not load: ${_errors.join(', ')}.',
+                isError: true,
+              ),
+            ),
+          if (_loading)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Center(child: CircularProgressIndicator(color: AppTheme.teal)),
+            ),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              _statCard(context, 'Members', _members.length, AppRoutes.members),
+              _statCard(context, 'Saved Sizes', _sizes.length, AppRoutes.sizes),
+              _statCard(context, 'Brands', _brands.length, AppRoutes.brands),
+              _statCard(context, 'Purchases', _purchases.length, AppRoutes.purchases),
+            ],
           ),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            _navChip(context, 'Members', Icons.group, AppRoutes.members),
-            _navChip(context, 'Brands', Icons.sell, AppRoutes.brands),
-            _navChip(context, 'Sizes', Icons.straighten, AppRoutes.sizes),
-            _navChip(context, 'Purchases', Icons.shopping_bag, AppRoutes.purchases),
-            _navChip(context, 'Notes', Icons.note, AppRoutes.notes),
-            _navChip(context, 'Settings', Icons.settings, AppRoutes.settings),
-          ],
-        ),
-      ],
+          const SizedBox(height: 16),
+          _sectionCard(
+            context,
+            title: 'Family Members',
+            route: AppRoutes.members,
+            child: _members.isEmpty
+                ? const Text('No family members loaded yet.')
+                : Column(
+                    children: _members.take(3).map((m) {
+                      return ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: CircleAvatar(
+                          radius: 16,
+                          backgroundColor: AppTheme.navy,
+                          child: Text(
+                            m.fullName.isNotEmpty ? m.fullName[0].toUpperCase() : '?',
+                            style: const TextStyle(color: AppTheme.mint, fontSize: 13),
+                          ),
+                        ),
+                        title: Text(m.fullName, style: const TextStyle(color: AppTheme.navy, fontWeight: FontWeight.w500)),
+                        subtitle: Text(m.relationship),
+                      );
+                    }).toList(),
+                  ),
+          ),
+          _sectionCard(
+            context,
+            title: 'Saved Sizes',
+            route: AppRoutes.sizes,
+            child: _sizes.isEmpty
+                ? const Text('No saved sizes loaded yet.')
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: _sizes.take(3).map((s) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Text(
+                          '${s.category} • Size ${s.sizeLabel} (${s.fitPreference})',
+                          style: const TextStyle(color: AppTheme.navy),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+          ),
+          _sectionCard(
+            context,
+            title: 'Brands',
+            route: AppRoutes.brands,
+            child: _brands.isEmpty
+                ? const Text('No brands loaded yet.')
+                : Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: _brands.take(6).map((b) {
+                      return FgBadge(
+                        label: b.name,
+                        backgroundColor: AppTheme.softMintBg,
+                      );
+                    }).toList(),
+                  ),
+          ),
+          _sectionCard(
+            context,
+            title: 'Recent Purchases',
+            route: AppRoutes.purchases,
+            child: _purchases.isEmpty
+                ? const Text('No recent purchases loaded yet.')
+                : Column(
+                    children: _purchases.take(3).map((p) {
+                      return ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(p.itemName, style: const TextStyle(color: AppTheme.navy, fontWeight: FontWeight.w500)),
+                        subtitle: Text('${p.category}${p.sizeLabel != null ? ' • Size ${p.sizeLabel}' : ''}'),
+                        trailing: FgBadge(label: p.status.toUpperCase(), backgroundColor: AppTheme.coral),
+                      );
+                    }).toList(),
+                  ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              ElevatedButton.icon(
+                onPressed: () => Navigator.of(context).pushNamed(AppRoutes.notes),
+                icon: const Icon(Icons.note),
+                label: const Text('Notes'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).pushNamed(AppRoutes.settings),
+                icon: const Icon(Icons.settings),
+                label: const Text('Settings'),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _navChip(
-    BuildContext context,
-    String label,
-    IconData icon,
-    String route,
-  ) {
-    return ActionChip(
-      avatar: Icon(icon, size: 18, color: AppTheme.teal),
-      label: Text(
-        label,
-        style: const TextStyle(
-          color: AppTheme.navy,
-          fontWeight: FontWeight.w500,
+  Widget _statCard(BuildContext context, String label, int count, String route) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => Navigator.of(context).pushNamed(route),
+      child: Container(
+        width: 155,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppTheme.border, width: 1.5),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '$count',
+              style: const TextStyle(
+                color: AppTheme.navy,
+                fontSize: 24,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            Text(
+              label,
+              style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Open →',
+              style: TextStyle(
+                color: AppTheme.teal,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
         ),
       ),
-      backgroundColor: Colors.white,
-      side: const BorderSide(color: AppTheme.border, width: 1.5),
-      onPressed: () => Navigator.of(context).pushNamed(route),
+    );
+  }
+
+  Widget _sectionCard(
+    BuildContext context, {
+    required String title,
+    required String route,
+    required Widget child,
+  }) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: AppTheme.navy,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pushNamed(route),
+                  child: const Text(
+                    'View All',
+                    style: TextStyle(
+                      color: AppTheme.teal,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const Divider(height: 12),
+            child,
+          ],
+        ),
+      ),
     );
   }
 }

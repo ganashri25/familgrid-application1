@@ -127,7 +127,14 @@ export default function App() {
       />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.inner}>
-          {activeTab === 'home' && <HomeScreen apiBaseUrl={apiBaseUrl} />}
+          {activeTab === 'home' && (
+            <HomeScreen
+              apiBaseUrl={apiBaseUrl}
+              token={token}
+              userName={user.fullName}
+              onNavigate={setActiveTab}
+            />
+          )}
           {activeTab === 'members' && (
             <MembersScreen apiBaseUrl={apiBaseUrl} token={token} userId={user.id} />
           )}
