@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import '../models/api_models.dart';
+import '../providers/auth_state.dart';
+import '../routes/app_routes.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/fg_widgets.dart';
 
 class HomeScreen extends StatefulWidget {
-  final String apiBaseUrl;
+  final AuthState authState;
 
-  const HomeScreen({super.key, required this.apiBaseUrl});
+  const HomeScreen({super.key, required this.authState});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -23,42 +26,36 @@ class _HomeScreenState extends State<HomeScreen> {
     _checkHealth();
   }
 
-  @override
-  void didUpdateWidget(covariant HomeScreen oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.apiBaseUrl != widget.apiBaseUrl) {
-      _checkHealth();
-    }
-  }
-
   Future<void> _checkHealth() async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final result = await ApiService(baseUrl: widget.apiBaseUrl).getHealth();
+      final result = await ApiService(
+        baseUrl: widget.authState.apiBaseUrl,
+        token: widget.authState.token,
+      ).getHealth();
       setState(() => _health = result);
     } catch (e) {
       setState(() {
         _health = null;
-        _error = e.toString();
+        _error = e.toString().replaceFirst('Exception: ', '');
       });
     } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
+      if (mounted) setState(() => _loading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final badgeColor = _health != null
-        ? (_health!.database == 'connected' ? AppTheme.mint : AppTheme.coral)
-        : (_error != null ? AppTheme.coral : AppTheme.border);
+    final userName = widget.authState.user?.fullName ?? 'Member';
     final badgeLabel = _health != null
-        ? (_health!.database == 'connected' ? 'CONNECTED' : 'FALLBACK')
+        ? (_health!.database == 'connected' ? 'CONNECTED' : 'DB OFFLINE')
         : (_error != null ? 'OFFLINE' : 'CHECKING');
+    final badgeBg = (_health?.database == 'connected')
+        ? AppTheme.mint
+        : AppTheme.coral;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -72,35 +69,31 @@ class _HomeScreenState extends State<HomeScreen> {
               left: BorderSide(color: AppTheme.coral, width: 6),
             ),
           ),
-          child: const Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              const Text(
                 'FAMILYGRID HUB',
                 style: TextStyle(
                   color: AppTheme.mint,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  letterSpacing: 1.2,
+                  letterSpacing: 1.0,
                 ),
               ),
-              SizedBox(height: 6),
+              const SizedBox(height: 6),
               Text(
-                'Welcome to FamilyGrid',
-                style: TextStyle(
+                'Welcome, $userName',
+                style: const TextStyle(
                   color: AppTheme.cream,
-                  fontSize: 24,
+                  fontSize: 22,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              SizedBox(height: 6),
-              Text(
-                'Stay connected with family members, events, and live backend status.',
-                style: TextStyle(
-                  color: AppTheme.cream,
-                  fontSize: 14,
-                  height: 1.4,
-                ),
+              const SizedBox(height: 4),
+              const Text(
+                'Connected to your live FamilyGrid Kotlin API and PostgreSQL database.',
+                style: TextStyle(color: AppTheme.cream, fontSize: 13),
               ),
             ],
           ),
@@ -116,109 +109,82 @@ class _HomeScreenState extends State<HomeScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text(
-                      'Connection Status',
+                      'Backend Status',
                       style: TextStyle(
                         color: AppTheme.navy,
-                        fontSize: 17,
+                        fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: badgeColor,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        badgeLabel,
-                        style: const TextStyle(
-                          color: AppTheme.navy,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
+                    FgBadge(label: badgeLabel, backgroundColor: badgeBg),
                   ],
                 ),
-                const SizedBox(height: 10),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppTheme.cream,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppTheme.border),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'API URL',
-                        style: TextStyle(
-                          color: AppTheme.teal,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        widget.apiBaseUrl,
-                        style: const TextStyle(
-                          color: AppTheme.navy,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
+                Text('API: ${widget.authState.apiBaseUrl}'),
+                const SizedBox(height: 8),
                 if (_loading)
                   const CircularProgressIndicator(color: AppTheme.teal),
                 if (!_loading && _health != null) ...[
-                  Text(
-                    '● Backend: ${_health!.status.toUpperCase()}',
-                    style: const TextStyle(
-                      color: AppTheme.teal,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Text(
-                    '● Database: ${_health!.database.toUpperCase()}',
-                    style: TextStyle(
-                      color: _health!.database == 'connected'
-                          ? AppTheme.teal
-                          : const Color(0xFFB45309),
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(_health!.message),
+                  Text('Backend: ${_health!.status.toUpperCase()}'),
+                  Text('Database: ${_health!.database.toUpperCase()}'),
+                  Text('SSL Mode: ${_health!.sslMode}'),
                 ],
-                if (!_loading && _error != null) ...[
-                  const Text(
-                    '● Backend unreachable',
-                    style: TextStyle(
-                      color: Color(0xFFB91C1C),
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(_error!),
-                ],
-                const SizedBox(height: 14),
+                if (!_loading && _error != null)
+                  FgStatusBanner(message: _error!, isError: true),
+                const SizedBox(height: 12),
                 ElevatedButton.icon(
                   onPressed: _checkHealth,
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Refresh Status'),
+                  label: const Text('Refresh'),
                 ),
               ],
             ),
           ),
         ),
+        const SizedBox(height: 16),
+        const Text(
+          'Explore Features',
+          style: TextStyle(
+            color: AppTheme.navy,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            _navChip(context, 'Members', Icons.group, AppRoutes.members),
+            _navChip(context, 'Brands', Icons.sell, AppRoutes.brands),
+            _navChip(context, 'Sizes', Icons.straighten, AppRoutes.sizes),
+            _navChip(context, 'Purchases', Icons.shopping_bag, AppRoutes.purchases),
+            _navChip(context, 'Notes', Icons.note, AppRoutes.notes),
+            _navChip(context, 'Settings', Icons.settings, AppRoutes.settings),
+          ],
+        ),
       ],
+    );
+  }
+
+  Widget _navChip(
+    BuildContext context,
+    String label,
+    IconData icon,
+    String route,
+  ) {
+    return ActionChip(
+      avatar: Icon(icon, size: 18, color: AppTheme.teal),
+      label: Text(
+        label,
+        style: const TextStyle(
+          color: AppTheme.navy,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      backgroundColor: Colors.white,
+      side: const BorderSide(color: AppTheme.border, width: 1.5),
+      onPressed: () => Navigator.of(context).pushNamed(route),
     );
   }
 }

@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'providers/auth_state.dart';
+import 'routes/app_routes.dart';
 import 'screens/auth_screen.dart';
-import 'screens/events_screen.dart';
+import 'screens/brands_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/members_screen.dart';
+import 'screens/notes_screen.dart';
+import 'screens/purchases_screen.dart';
 import 'screens/settings_screen.dart';
-import 'services/api_service.dart';
-import 'services/auth_service.dart';
+import 'screens/sizes_screen.dart';
 import 'theme/app_theme.dart';
 
 class FamilyGridApp extends StatefulWidget {
@@ -16,85 +19,135 @@ class FamilyGridApp extends StatefulWidget {
 }
 
 class _FamilyGridAppState extends State<FamilyGridApp> {
-  int _currentIndex = 0;
-  String _apiBaseUrl = ApiService.defaultBaseUrl;
-  String? _jwtToken;
-  AuthUser? _user;
+  final AuthState _authState = AuthState();
+  int _tabIndex = 0;
 
-  void _handleAuthenticated(AuthResult result) {
-    setState(() {
-      _jwtToken = result.token;
-      _user = result.user;
-    });
+  @override
+  void dispose() {
+    _authState.dispose();
+    super.dispose();
   }
 
-  Future<void> _handleLogout() async {
-    final token = _jwtToken;
-    if (token != null) {
-      try {
-        await AuthService(baseUrl: _apiBaseUrl).logout(token);
-      } catch (_) {
-        // Clear local session even if backend is unreachable
-      }
-    }
-    setState(() {
-      _jwtToken = null;
-      _user = null;
-      _currentIndex = 0;
-    });
+  Scaffold _shell({required String title, required Widget body, bool showNav = false}) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(title),
+        actions: [
+          if (_authState.isAuthenticated)
+            IconButton(
+              onPressed: _authState.logout,
+              tooltip: 'Logout',
+              icon: const Icon(Icons.logout),
+            ),
+        ],
+      ),
+      body: body,
+      bottomNavigationBar: showNav
+          ? NavigationBar(
+              selectedIndex: _tabIndex,
+              onDestinationSelected: (i) => setState(() => _tabIndex = i),
+              destinations: const [
+                NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
+                NavigationDestination(icon: Icon(Icons.group), label: 'Members'),
+                NavigationDestination(icon: Icon(Icons.sell), label: 'Brands'),
+                NavigationDestination(icon: Icon(Icons.settings), label: 'Settings'),
+              ],
+            )
+          : null,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_user == null || _jwtToken == null) {
-      return MaterialApp(
-        title: 'FamilyGrid',
-        theme: AppTheme.light(),
-        home: AuthScreen(
-          apiBaseUrl: _apiBaseUrl,
-          onAuthenticated: _handleAuthenticated,
-        ),
-      );
-    }
-
-    final screens = [
-      HomeScreen(apiBaseUrl: _apiBaseUrl),
-      MembersScreen(apiBaseUrl: _apiBaseUrl),
-      EventsScreen(apiBaseUrl: _apiBaseUrl),
-      SettingsScreen(
-        apiBaseUrl: _apiBaseUrl,
-        onSaveApiBaseUrl: (next) => setState(() => _apiBaseUrl = next),
-      ),
-    ];
-
-    final titles = ['FamilyGrid', 'Members', 'Events', 'Settings'];
-
-    return MaterialApp(
-      title: 'FamilyGrid',
-      theme: AppTheme.light(),
-      home: Scaffold(
-        appBar: AppBar(
-          title: Text(titles[_currentIndex]),
-          actions: [
-            IconButton(
-              onPressed: _handleLogout,
-              tooltip: 'Logout',
-              icon: const Icon(Icons.logout),
+    return AnimatedBuilder(
+      animation: _authState,
+      builder: (context, _) {
+        if (!_authState.isAuthenticated) {
+          return MaterialApp(
+            title: 'FamilyGrid',
+            theme: AppTheme.light(),
+            home: AuthScreen(
+              apiBaseUrl: _authState.apiBaseUrl,
+              onAuthenticated: _authState.setSession,
             ),
-          ],
-        ),
-        body: screens[_currentIndex],
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _currentIndex,
-          onDestinationSelected: (index) => setState(() => _currentIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.group), label: 'Members'),
-            NavigationDestination(icon: Icon(Icons.event), label: 'Events'),
-            NavigationDestination(icon: Icon(Icons.settings), label: 'Settings'),
-          ],
-        ),
-      ),
+          );
+        }
+
+        final tabScreens = [
+          HomeScreen(authState: _authState),
+          MembersScreen(authState: _authState),
+          BrandsScreen(authState: _authState),
+          SettingsScreen(
+            apiBaseUrl: _authState.apiBaseUrl,
+            onSaveApiBaseUrl: _authState.updateApiBaseUrl,
+          ),
+        ];
+        final tabTitles = ['FamilyGrid', 'Members', 'Brands', 'Settings'];
+
+        return MaterialApp(
+          title: 'FamilyGrid',
+          theme: AppTheme.light(),
+          initialRoute: AppRoutes.home,
+          onGenerateRoute: (settings) {
+            switch (settings.name) {
+              case AppRoutes.members:
+                return MaterialPageRoute(
+                  builder: (_) => _shell(
+                    title: 'Members',
+                    body: MembersScreen(authState: _authState),
+                  ),
+                );
+              case AppRoutes.brands:
+                return MaterialPageRoute(
+                  builder: (_) => _shell(
+                    title: 'Brands',
+                    body: BrandsScreen(authState: _authState),
+                  ),
+                );
+              case AppRoutes.sizes:
+                return MaterialPageRoute(
+                  builder: (_) => _shell(
+                    title: 'Sizes',
+                    body: SizesScreen(authState: _authState),
+                  ),
+                );
+              case AppRoutes.purchases:
+                return MaterialPageRoute(
+                  builder: (_) => _shell(
+                    title: 'Purchases',
+                    body: PurchasesScreen(authState: _authState),
+                  ),
+                );
+              case AppRoutes.notes:
+                return MaterialPageRoute(
+                  builder: (_) => _shell(
+                    title: 'Notes',
+                    body: NotesScreen(authState: _authState),
+                  ),
+                );
+              case AppRoutes.settings:
+                return MaterialPageRoute(
+                  builder: (_) => _shell(
+                    title: 'Settings',
+                    body: SettingsScreen(
+                      apiBaseUrl: _authState.apiBaseUrl,
+                      onSaveApiBaseUrl: _authState.updateApiBaseUrl,
+                    ),
+                  ),
+                );
+              case AppRoutes.home:
+              default:
+                return MaterialPageRoute(
+                  builder: (_) => _shell(
+                    title: tabTitles[_tabIndex],
+                    body: tabScreens[_tabIndex],
+                    showNav: true,
+                  ),
+                );
+            }
+          },
+        );
+      },
     );
   }
 }

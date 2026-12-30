@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import '../models/api_models.dart';
+import '../providers/auth_state.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/fg_widgets.dart';
 
 class MembersScreen extends StatefulWidget {
-  final String apiBaseUrl;
+  final AuthState authState;
 
-  const MembersScreen({super.key, required this.apiBaseUrl});
+  const MembersScreen({super.key, required this.authState});
 
   @override
   State<MembersScreen> createState() => _MembersScreenState();
@@ -14,128 +16,92 @@ class MembersScreen extends StatefulWidget {
 
 class _MembersScreenState extends State<MembersScreen> {
   List<FamilyMember> _members = [];
-  String _source = 'unknown';
+  String _source = '';
   String? _error;
   bool _loading = false;
 
   @override
   void initState() {
     super.initState();
-    _loadMembers();
+    _load();
   }
 
-  Future<void> _loadMembers() async {
+  Future<void> _load() async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final result = await ApiService(baseUrl: widget.apiBaseUrl).getMembers();
+      final result = await ApiService(
+        baseUrl: widget.authState.apiBaseUrl,
+        token: widget.authState.token,
+      ).getMembers();
       setState(() {
         _members = result.members;
         _source = result.source;
       });
     } catch (e) {
-      setState(() => _error = e.toString());
+      setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
     } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
+      if (mounted) setState(() => _loading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) {
-      return const Center(child: CircularProgressIndicator(color: AppTheme.teal));
-    }
-    if (_error != null) {
-      return Padding(
-        padding: const EdgeInsets.all(16),
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: AppTheme.softCoralBg,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppTheme.coral, width: 1.5),
-          ),
-          child: Text(
-            'Error loading members:\n$_error',
-            style: const TextStyle(color: AppTheme.navy, fontWeight: FontWeight.w600),
-          ),
-        ),
+    if (_loading) return const FgLoadingView(label: 'Loading members...');
+    if (_error != null) return FgErrorState(message: _error!, onRetry: _load);
+    if (_members.isEmpty) {
+      return const FgEmptyState(
+        icon: Icons.group,
+        title: 'No family members yet',
+        subtitle: 'Add members via the backend API once PostgreSQL is connected.',
       );
     }
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppTheme.mint,
-              borderRadius: BorderRadius.circular(999),
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (_source.isNotEmpty)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FgBadge(label: 'SOURCE: ${_source.toUpperCase()}'),
             ),
-            child: Text(
-              'SOURCE: ${_source.toUpperCase()}',
-              style: const TextStyle(
-                color: AppTheme.navy,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        ..._members.map(
-          (member) => Card(
-            margin: const EdgeInsets.only(bottom: 10),
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: AppTheme.navy,
-                child: Text(
-                  member.fullName.isNotEmpty
-                      ? member.fullName[0].toUpperCase()
-                      : '?',
-                  style: const TextStyle(
-                    color: AppTheme.mint,
-                    fontWeight: FontWeight.w600,
+          const SizedBox(height: 12),
+          ..._members.map(
+            (m) => Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: AppTheme.navy,
+                  child: Text(
+                    m.fullName.isNotEmpty ? m.fullName[0].toUpperCase() : '?',
+                    style: const TextStyle(
+                      color: AppTheme.mint,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-              title: Text(
-                member.fullName,
-                style: const TextStyle(
-                  color: AppTheme.navy,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              subtitle: Text(
-                member.email != null
-                    ? '${member.role} • ${member.email}'
-                    : member.role,
-                style: const TextStyle(color: AppTheme.textSecondary),
-              ),
-              trailing: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppTheme.coral,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  member.role,
+                title: Text(
+                  m.fullName,
                   style: const TextStyle(
                     color: AppTheme.navy,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   ),
+                ),
+                subtitle: Text(
+                  m.email != null ? '${m.relationship} • ${m.email}' : m.relationship,
+                ),
+                trailing: FgBadge(
+                  label: m.relationship.toUpperCase(),
+                  backgroundColor: AppTheme.coral,
                 ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

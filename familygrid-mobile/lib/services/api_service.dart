@@ -3,41 +3,177 @@ import 'package:http/http.dart' as http;
 import '../models/api_models.dart';
 
 class ApiService {
-  // 10.0.2.2 reaches the host machine's localhost from the Android Emulator.
-  // Change this in Settings when running on a physical device or iOS Simulator.
   static const String defaultBaseUrl = 'http://10.0.2.2:8080';
 
   final String baseUrl;
+  final String? token;
 
-  ApiService({this.baseUrl = defaultBaseUrl});
+  ApiService({this.baseUrl = defaultBaseUrl, this.token});
+
+  Map<String, String> _headers() {
+    final map = <String, String>{'Content-Type': 'application/json'};
+    if (token != null && token!.isNotEmpty) {
+      map['Authorization'] = 'Bearer $token';
+    }
+    return map;
+  }
+
+  dynamic _decodeOrThrow(http.Response res) {
+    dynamic body;
+    try {
+      body = res.body.isNotEmpty ? jsonDecode(res.body) : null;
+    } catch (_) {
+      body = null;
+    }
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      final err = (body is Map<String, dynamic> && body['error'] != null)
+          ? body['error'].toString()
+          : 'Request failed (HTTP ${res.statusCode})';
+      throw Exception(err);
+    }
+    return body;
+  }
 
   Future<HealthResponse> getHealth() async {
-    final response = await http.get(Uri.parse('$baseUrl/api/health'));
-    if (response.statusCode != 200) {
-      throw Exception('HTTP ${response.statusCode}: ${response.body}');
-    }
-    return HealthResponse.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+    final res = await http.get(
+      Uri.parse('$baseUrl/api/health'),
+      headers: _headers(),
     );
+    return HealthResponse.fromJson(_decodeOrThrow(res) as Map<String, dynamic>);
   }
 
+  // Members
   Future<MembersResponse> getMembers() async {
-    final response = await http.get(Uri.parse('$baseUrl/api/members'));
-    if (response.statusCode != 200) {
-      throw Exception('HTTP ${response.statusCode}: ${response.body}');
-    }
-    return MembersResponse.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+    final res = await http.get(
+      Uri.parse('$baseUrl/api/members'),
+      headers: _headers(),
     );
+    return MembersResponse.fromJson(_decodeOrThrow(res) as Map<String, dynamic>);
   }
 
-  Future<EventsResponse> getEvents() async {
-    final response = await http.get(Uri.parse('$baseUrl/api/events'));
-    if (response.statusCode != 200) {
-      throw Exception('HTTP ${response.statusCode}: ${response.body}');
-    }
-    return EventsResponse.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+  Future<FamilyMember> createMember({
+    required String userId,
+    required String fullName,
+    String relationship = 'member',
+    String? email,
+  }) async {
+    final res = await http.post(
+      Uri.parse('$baseUrl/api/members'),
+      headers: _headers(),
+      body: jsonEncode({
+        'userId': userId,
+        'fullName': fullName,
+        'relationship': relationship,
+        'email': email,
+      }),
     );
+    return FamilyMember.fromJson(_decodeOrThrow(res) as Map<String, dynamic>);
+  }
+
+  Future<void> deleteMember(String id) async {
+    final res = await http.delete(
+      Uri.parse('$baseUrl/api/members/$id'),
+      headers: _headers(),
+    );
+    _decodeOrThrow(res);
+  }
+
+  // Brands
+  Future<List<Brand>> getBrands() async {
+    final res = await http.get(
+      Uri.parse('$baseUrl/api/brands'),
+      headers: _headers(),
+    );
+    final list = _decodeOrThrow(res) as List<dynamic>;
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map(Brand.fromJson)
+        .toList();
+  }
+
+  Future<Brand> createBrand({
+    required String name,
+    String category = 'general',
+    String? countryCode,
+  }) async {
+    final res = await http.post(
+      Uri.parse('$baseUrl/api/brands'),
+      headers: _headers(),
+      body: jsonEncode({
+        'name': name,
+        'category': category,
+        'countryCode': countryCode,
+      }),
+    );
+    return Brand.fromJson(_decodeOrThrow(res) as Map<String, dynamic>);
+  }
+
+  // Measurements
+  Future<List<Measurement>> getMeasurements({String? memberId}) async {
+    final uri = memberId == null
+        ? Uri.parse('$baseUrl/api/measurements')
+        : Uri.parse('$baseUrl/api/measurements?memberId=$memberId');
+    final res = await http.get(uri, headers: _headers());
+    final list = _decodeOrThrow(res) as List<dynamic>;
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map(Measurement.fromJson)
+        .toList();
+  }
+
+  // Sizes
+  Future<List<SavedSize>> getSizes({String? memberId}) async {
+    final uri = memberId == null
+        ? Uri.parse('$baseUrl/api/sizes')
+        : Uri.parse('$baseUrl/api/sizes?memberId=$memberId');
+    final res = await http.get(uri, headers: _headers());
+    final list = _decodeOrThrow(res) as List<dynamic>;
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map(SavedSize.fromJson)
+        .toList();
+  }
+
+  // Purchases
+  Future<List<Purchase>> getPurchases({String? memberId}) async {
+    final uri = memberId == null
+        ? Uri.parse('$baseUrl/api/purchases')
+        : Uri.parse('$baseUrl/api/purchases?memberId=$memberId');
+    final res = await http.get(uri, headers: _headers());
+    final list = _decodeOrThrow(res) as List<dynamic>;
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map(Purchase.fromJson)
+        .toList();
+  }
+
+  // Notes
+  Future<List<NoteItem>> getNotes({String? memberId}) async {
+    final uri = memberId == null
+        ? Uri.parse('$baseUrl/api/notes')
+        : Uri.parse('$baseUrl/api/notes?memberId=$memberId');
+    final res = await http.get(uri, headers: _headers());
+    final list = _decodeOrThrow(res) as List<dynamic>;
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map(NoteItem.fromJson)
+        .toList();
+  }
+
+  Future<NoteItem> createNote({
+    required String userId,
+    String? title,
+    required String content,
+  }) async {
+    final res = await http.post(
+      Uri.parse('$baseUrl/api/notes'),
+      headers: _headers(),
+      body: jsonEncode({
+        'userId': userId,
+        'title': title,
+        'content': content,
+      }),
+    );
+    return NoteItem.fromJson(_decodeOrThrow(res) as Map<String, dynamic>);
   }
 }
